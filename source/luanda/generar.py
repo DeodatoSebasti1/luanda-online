@@ -74,7 +74,7 @@ for w in raiz.findall('way'):
     if sentido=='-1':
         l = l.reverse()
     unica = int(sentido in ('yes','1','-1') or t.get('junction')=='roundabout')
-    nombre = t.get('name','Via local')
+    nombre = t.get('name:pt') or t.get('name') or t.get('alt_name','Via local')
     cortar(l,0,lambda p:[round(ancho*100),cat,nombre,p,unica])
     vias.append(l.buffer(ancho,quad_segs=3))
     for a,b in zip(ids,ids[1:]):
