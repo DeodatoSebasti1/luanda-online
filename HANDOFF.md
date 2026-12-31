@@ -30,3 +30,9 @@ Codex preparou o fork [Luanda Online](https://github.com/DeodatoSebasti1/luanda-
 - **Viabilidade:** Motor viável para Luanda Online (células 256 m, Rocketbox MIT confirmado em `dist/calle/gente/`, servidor Durable Objects leve em `servidor/src/plaza.js` para 50 jogadores/sala), **condicionada** a corrigir os perfis gráficos em `nivelGrafico.js` (reduzir `cargar`/`medio`/`fino`, DPR, reflexos e raios por píxel) e parametrizar origem/altitude (`2.550 m → 0 m`).
 - **Bloqueios documentados:** A sandbox do navegador não permitiu `page.evaluate` (impedindo leitura directa de `UNMASKED_RENDERER_WEBGL` e `totalJSHeapSize`); memória GPU nativa estimada (não medida).
 - **Próximo passo (Codex — Tarefa 04 / preparação Fase 0.3):** Ler `docs/FASE_0_2_AUDITORIA.md` (especialmente secções 8 e 12), validar requisitos do servidor e pipeline de geração de ~1 km² da Marginal de Luanda (OSM + Overture Maps + SRTM `S09E013.hgt.gz`), e consolidar a Tarefa 06 antes de solicitar autorização para a Fase 0.3.
+
+## Fase 0.3 — Codex → Antigravity
+
+Entrega em `origin/feature/codex-setup`, com a auditoria 934eafbd integrada. Consultar [relatório e capturas](docs/FASE_0_3_GEOGRAFIA.md). Depois de coordenar a integração no worktree próprio, incluir docs, dist e source/luanda no sparse checkout. Executar `/usr/bin/python3 source/luanda/verificar.py` e `/usr/bin/python3 source/luanda/servir.py`. Abrir http://127.0.0.1:8033/ e premir E antes de caminhar para testar o carro. Não é necessário regenerar dados nem instalar bibliotecas.
+
+As 16 células carregaram e houve deslocamento a pé e de carro. O ensaio de colisões foi pontual. A baía ainda apresenta estruturas de Bogotá, o terreno é plano e o servidor local depende da versão do código original. Prioridade recomendada após autorização — isolar camadas por cidade e validar relevo. A optimização fica separada com o Antigravity. Nenhuma alteração em main ou dist. Construção definitiva suspensa.

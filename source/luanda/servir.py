@@ -42,6 +42,12 @@ class Ensayo(SimpleHTTPRequestHandler):
             tipo = 'text/javascript; charset=utf-8'
             s = (dist/ruta[1:]).read_text()
             if ruta=='/ciudad.js':
+                # No montar sedes, parques ni infraestructura específica de Bogotá.
+                s = sustituir(s,'prepararSede(t.id),calles?.preparar(t.id)', 'null,null')
+                a = s.index(' separadores(b,d,n,t.i,t.j)')
+                b = s.index(' const grupos=conjuntoDe(t.id)',a)
+                s = s[:a]+s[b:]
+                s = sustituir(s,"poligono(r,'estanque',0xffffff,.151+fase,1)", "poligono(r,'solid',0x207c99,.21,1)")
                 inicio_agua = s.index("const agua=redAgua[")
                 fin_agua = s.index("const laminas=agua.filter",inicio_agua)
                 s = s[:inicio_agua]+"const agua=zonas.filter(q=>q[0]===3).map(q=>[0,0,q[1]])\n  "+s[fin_agua:]
