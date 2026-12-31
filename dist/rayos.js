@@ -1,6 +1,7 @@
 import {iniciarIndice} from './indiceRayos.js'
 import {construirBVH} from './bvh.js'
 import {devolver} from './soltar.js'
+import {R} from './nivelGrafico.js'
 
 // En un sitio privado la descarga de un módulo desde un Worker puede
 // fallar aunque la página ya lo haya cargado. Entregar el código local
@@ -65,7 +66,7 @@ function canalRayos(recibir,cerrar,sonda){
 // comparte entre todos los materiales, también al girar o cambiar de lente.
 export function rayos(T,camera,sonda,ligero,modo,renderer){
  const estado=sonda.trazado.value,atlas=sonda.triangulos
- if(modo==='0')return null
+ if(modo==='0'||modo!=='completo'&&R.rayos===0)return null
  const ancho=1024,radio=ligero?134:175,maximo=ligero?45000:75000
  let id=0,version=0,sucio=true,ocupado=false,activo=true,pendiente=null
  let x0=Infinity,z0=Infinity,t0=-Infinity,reloj=0
@@ -180,6 +181,12 @@ export function rayos(T,camera,sonda,ligero,modo,renderer){
  }
  function actualizar(hora,ahora=performance.now()){
   if(!activo)return
+  if(modo!=='completo'&&R.rayos===0){
+   if(estado.x||estado.y||estado.w){estado.set(0,0,0,0);sonda.totalTriangulos=0}
+   sonda.bytesRayos=0
+   if(pendiente){if(!pendiente.directa)devolver(pendiente.bvh);pendiente=null}
+   return
+  }
   const {x,z}=camera.position
   sonda.bytesRayos=0
   if(pendiente){
@@ -212,11 +219,12 @@ export function rayos(T,camera,sonda,ligero,modo,renderer){
    const paso=rapido||previsto&&distancia<24?adelanto:0
    const textura={ancho,alto:reserva?.image.height??0}
    enviarAltas()
-   canal.postMessage({tipo:'construir',x:x+paso*velX,z:z+paso*velZ,radio,maximo,version:++version,textura})
+   const maxRayos=modo==='completo'?maximo:R.rayos===1?Math.min(maximo,35000):maximo
+   canal.postMessage({tipo:'construir',x:x+paso*velX,z:z+paso*velZ,radio,maximo:maxRayos,version:++version,textura})
   }
   estado.y=estado.x?Math.min(1,estado.y+Math.min(40,ahora-reloj)/220):0
   estado.z=hora
-  estado.w=modo==='completo'||(!ligero&&modo!=='hibrido')?2:1
+  estado.w=modo==='completo'||((R.rayos??2)>=2&&!ligero&&modo!=='hibrido')?2:1
   reloj=ahora
  }
  return {alta,baja,actualizar,enviarAltas,dispose:cerrar}

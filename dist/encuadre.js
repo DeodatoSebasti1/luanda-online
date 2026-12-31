@@ -309,7 +309,10 @@ export function encuadre(T,scene,camera,movil=false,escritorio=false,enVuelo=nul
      // La caja puede incluir varias copas que cruzan el límite. Sólo
      // descartar el lote cuando hasta la esquina más cercana quedó fuera.
      let fuera=false
-     const limite=(!enVuelo?.value&&item.radioSuelo)||(conSliders&&item.radioArbol?R.copas:item.radioArbol)||(item.menudo&&enVuelo?.value?450:0)
+     const limiteSuelo=!enVuelo?.value&&item.radioSuelo?Math.min(item.radioSuelo,R.suelo??item.radioSuelo):0
+     const limiteArbol=item.radioArbol?Math.min(item.radioArbol,conSliders?R.copas:(R.copas??item.radioArbol)):0
+     const limiteMenudo=item.menudo?(enVuelo?.value?450:(R.menudo??0)):0
+     const limite=limiteSuelo||limiteArbol||limiteMenudo
      if(limite&&f===frustum){
       const {x,z}=camera.position
       const dx=Math.max(caja.min.x-x,0,x-caja.max.x),dz=Math.max(caja.min.z-z,0,z-caja.max.z)

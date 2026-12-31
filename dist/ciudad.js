@@ -1847,7 +1847,8 @@ export function sectores(prepararProgramas,cortar,medir,calles){
    const d=abrir(raw,t.id)
    cortar?.despejar?.(d)
    cache.set(t.id,d)
-   if(cache.size>(telefono?30:55))cache.delete(cache.keys().next().value)
+   const topeCache=R.cacheCeldas??(telefono?30:55)
+   while(cache.size>topeCache)cache.delete(cache.keys().next().value)
    medir?.('abierto',t.id)
    return d
   }catch(e){console.warn(e);fallos.set(t.id,performance.now()+4200);medir?.('error',t.id)}
@@ -1855,7 +1856,7 @@ export function sectores(prepararProgramas,cortar,medir,calles){
  function red(){
   for(let t of objetivos){
    if(t.d>alcanceInicial)continue
-   if(peticiones.size>=(R.cargar>530?8:t.rapido?6:4))break
+   if(peticiones.size>=(R.cargar>700?8:t.rapido?5:4))break
    if(!recibidos.has(t.id)&&!cache.has(t.id)&&!activos.has(t.id)&&!peticiones.has(t.id)&&!(performance.now()<fallos.get(t.id)))pedir(t)
   }
  }
@@ -2153,7 +2154,12 @@ export function sectores(prepararProgramas,cortar,medir,calles){
   return datos
  }
  function vecinasHasta(x,z,r){const l=[];for(const q of activos.values())if(cuadro(x,z,q.i,q.j)<r)l.push(q.d);return l}
- return {actualizar,centrar,pintar,listo,vecinasHasta,vecinas,activos,get revision(){return revision},
+ function recalcular(){
+  proximo=0;pendientes=true
+  const topeCache=R.cacheCeldas??(telefono?30:55)
+  while(cache.size>topeCache)cache.delete(cache.keys().next().value)
+ }
+ return {actualizar,centrar,pintar,listo,vecinasHasta,vecinas,activos,recalcular,get revision(){return revision},
   get armando(){return !!tarea},set alcanceInicial(d){alcanceInicial=d;proximo=0},
   // Lo lejano se va bajando, pero no se arma mientras se prepara el primer cuadro.
   set soloBajar(si){soloBajar=si},
