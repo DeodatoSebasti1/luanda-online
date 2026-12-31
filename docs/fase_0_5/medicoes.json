@@ -1,0 +1,65 @@
+[
+  {
+    "perfil": "equilibrado",
+    "efectivo": "equilibrado",
+    "solicitudes": 16,
+    "activas": 16,
+    "fps": 60.1,
+    "triangulos": 242152,
+    "heapMiB": 123,
+    "dpr": 1,
+    "aPie": 1.4449999999961665,
+    "metros": 15.940927047128467,
+    "fpsAuto": 60.2,
+    "errores": [],
+    "avisos": []
+  },
+  {
+    "perfil": "economico",
+    "efectivo": "economico",
+    "solicitudes": 14,
+    "activas": 14,
+    "fps": 60.2,
+    "triangulos": 149495,
+    "heapMiB": 116,
+    "dpr": 1,
+    "errores": [],
+    "avisos": []
+  },
+  {
+    "perfil": "alto",
+    "efectivo": "alto",
+    "solicitudes": 16,
+    "activas": 16,
+    "fps": 58.5,
+    "triangulos": 247297,
+    "heapMiB": 137,
+    "dpr": 1,
+    "errores": [],
+    "avisos": []
+  },
+  {
+    "perfil": "ultra",
+    "efectivo": "ultra",
+    "solicitudes": 16,
+    "activas": 16,
+    "fps": 60.2,
+    "triangulos": 550986,
+    "heapMiB": 161,
+    "dpr": 1,
+    "errores": [],
+    "avisos": []
+  },
+  {
+    "perfil": "auto",
+    "efectivo": "equilibrado",
+    "solicitudes": 16,
+    "activas": 16,
+    "fps": 60.2,
+    "triangulos": 242152,
+    "heapMiB": 134,
+    "dpr": 1,
+    "errores": [],
+    "avisos": []
+  }
+]
