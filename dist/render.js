@@ -1,5 +1,5 @@
 import {cine,LENTE} from './lente.js'
-import {radioCopas,ligero} from './nivelGrafico.js'
+import {R,radioCopas,ligero,dprForzado} from './nivelGrafico.js'
 import {relojSolar,leerHora,prepararCielo} from './cielo.js'
 import {luzDelDia,iluminarReflejos,sereno} from './luzDelDia.js'
 import {solGradual} from './solGradual.js'
@@ -111,7 +111,7 @@ scene.add(hemi,sun,sun.target);sun.castShadow=true
 // Reserva exterior para que el límite de 52 m siga cubierto al caminar.
 // La densidad en texeles por metro se conserva en los tres perfiles.
 const sh=sun.shadow,radio=52*7/6
-sh.mapSize.setScalar(software?1200:ligero?1024:mobile?1792:3584)
+sh.mapSize.setScalar(software?1200:ligero?1024:R.sombraSol??(mobile?1792:3584))
 Object.assign(sh.camera,{left:-radio,right:radio,top:radio,bottom:-radio,near:2,far:238})
 sh.normalBias=.019;sh.bias=-.00006
 // Three cuenta juntas las texturas de vértice y de fragmento, pero las compara con
@@ -156,7 +156,10 @@ export function resize(){
  // valores juntos evita descartar dos veces la superficie de dibujo.
  // En modo nativo sólo limitan la pantalla y los destinos WebGL.
  const nativa=Math.min(devicePixelRatio,Math.min(maxVistaX,limiteTextura)/innerWidth,Math.min(maxVistaY,limiteTextura)/innerHeight)
- const dpr=escala.dpr(Math.min(nativa,Math.sqrt((ahorro?1250000:mobile?1540000:2350000)/(innerWidth*innerHeight))),nativa)
+ const topePerfil=dprForzado??R.dpr??nativa
+ const nativaLimitada=Math.min(nativa,topePerfil)
+ const maxPx=ahorro?1250000:topePerfil<=1?1100000:topePerfil<=1.25?1650000:mobile?1540000:2350000
+ const dpr=dprForzado?nativaLimitada:escala.dpr(Math.min(nativaLimitada,Math.sqrt(maxPx/(innerWidth*innerHeight))),nativaLimitada)
  const tam=renderer.getSize(new T.Vector2())
  if(tam.x===innerWidth&&tam.y===innerHeight&&renderer.getPixelRatio()===dpr)return
  renderer.setDrawingBufferSize(innerWidth,innerHeight,dpr)
@@ -586,7 +589,7 @@ function dibujarCuadro(medirFase,detalle,avioneta){
  // de reserva cubren también el avance de la cámara entre refrescos.
  focoSol.set(0,0,-adelantoSol).applyQuaternion(camera.quaternion).add(camera.position)
  if(avioneta)sombrasDeVuelo(avioneta.alturaVuelo)
- if(!alto&&last.distanceToSquared(focoSol)>64){
+ if(!alto&&last.distanceToSquared(focoSol)>(R.sombras<2?144:64)){
    last.copy(focoSol)
    // Ajuste al texel del mapa de sombra en los dos ejes del sol.
    const dir=reloj.rumbo
@@ -612,7 +615,7 @@ function dibujarCuadro(medirFase,detalle,avioneta){
  // Arriba no se distinguen los reflejos de la calle, y capturarlos cuesta de 10 a 12 ms por cuadro: una vuelta cada 20 s.
  if(alto?enAlto++%1200<120:!(enAlto=0))sondaLocal(hour,detalle)
  medirFase?.('Reflejos')
- if(!alto)solMovil.dibujar()
+ if(!alto&&(R.sombraAutos??1)>0)solMovil.dibujar()
  else renderer.shadowMap.needsUpdate=false
  medirFase?.('Sombras')
  const auto=scene.matrixWorldAutoUpdate

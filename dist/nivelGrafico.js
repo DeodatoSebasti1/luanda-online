@@ -15,6 +15,28 @@ function tarjeta(){
 }
 // ?ligero=1 lo prueba en cualquier equipo y ?ligero=0 lo quita.
 export const ligero=q.has('ligero')?q.get('ligero')!=='0':/Android/.test(globalThis.navigator?.userAgent||'')&&flojo(tarjeta(),globalThis.navigator?.deviceMemory)
+// ?dpr=1|1.25|1.5|2 permite fijar el tope de DPR para pruebas controladas.
+const dprParam=Number(q.get('dpr'))
+export const dprForzado=Number.isFinite(dprParam)&&dprParam>=.5&&dprParam<=3?dprParam:null
+// Cuatro perfiles gráficos diferenciados para Luanda Online (resolución, sombras, reflejos, rayos y distancias).
+export const PERFILES={
+ economico:{dpr:1,vista:.85,espejos:0,espejoMax:128,espejoHDR:0,exacto:0,tamano:200,nitidez:50,hasta:0,cuboMs:1000,cuboDist:6,cuboTam:96,rayos:0,sombras:1,sombraSol:1024,sombraAutos:16,sombrasLejanas:0,cargar:420,medio:220,fino:105,autos:36,autosVidrio:0,parqueados:85,copas:170,menudo:120,suelo:340,cacheCeldas:18,cerros:0,ciudad:0,puentes:0,semaforos:0,arboles:0,bruma:1,turnos:1,dinamica:true},
+ equilibrado:{dpr:1.25,vista:.92,espejos:2,espejoMax:256,espejoHDR:0,exacto:110,tamano:80,nitidez:60,hasta:120,cuboMs:350,cuboDist:3,cuboTam:128,rayos:0,sombras:1,sombraSol:2048,sombraAutos:26,sombrasLejanas:1,cargar:600,medio:360,fino:150,autos:54,autosVidrio:26,parqueados:115,copas:260,menudo:180,suelo:450,cacheCeldas:28,cerros:1,ciudad:1,puentes:1,semaforos:0,arboles:0,bruma:1,turnos:1,dinamica:true},
+ alto:{dpr:1.5,vista:1,espejos:6,espejoMax:512,espejoHDR:1,exacto:200,tamano:50,nitidez:85,hasta:240,cuboMs:80,cuboDist:1.5,cuboTam:160,rayos:1,sombras:2,sombraSol:2560,sombraAutos:52,sombrasLejanas:1,cargar:900,medio:600,fino:240,autos:84,autosVidrio:38,parqueados:145,copas:380,menudo:280,suelo:525,cacheCeldas:40,cerros:1,ciudad:1,puentes:1,semaforos:1,arboles:1,bruma:1,turnos:1,dinamica:false},
+ ultra:{dpr:2,vista:1,espejos:26,espejoMax:848,espejoHDR:1,exacto:350,tamano:37,nitidez:100,hasta:350,cuboMs:25,cuboDist:.64,cuboTam:192,rayos:2,sombras:2,sombraSol:3584,sombraAutos:119,sombrasLejanas:1,cargar:1500,medio:1500,fino:400,autos:120,autosVidrio:44,parqueados:164,copas:476,menudo:450,suelo:525,cacheCeldas:55,cerros:1,ciudad:1,puentes:1,semaforos:1,arboles:1,bruma:1,turnos:1,dinamica:false}
+}
+// Detección de capacidad basada en GPU WebGL, núcleos de CPU, memoria y formato del dispositivo (no sólo RAM).
+export function detectarPerfil({gpu=tarjeta(),memoria=globalThis.navigator?.deviceMemory??8,nucleos=globalThis.navigator?.hardwareConcurrency??8,esMovil=movil,esLigero=ligero}={}){
+ const sw=/swiftshader|llvmpipe|software/i.test(gpu)
+ if(sw||esLigero||flojo(gpu,memoria))return 'economico'
+ if(esMovil)return memoria<=4||nucleos<=4?'economico':'equilibrado'
+ if(/RTX\s*[345]\d{3}|RX\s*[6789]\d{3}|Radeon Pro W|Apple M\d+\s*(Max|Ultra)/i.test(gpu))return 'ultra'
+ if(/GeForce|RTX|GTX|Radeon RX|Apple M\d+\s*Pro/i.test(gpu)||nucleos>=10&&memoria>=16)return 'alto'
+ if(memoria<=4&&nucleos<=4)return 'economico'
+ return 'equilibrado'
+}
+const CLAVE_PERFIL='luanda.perfil'
+export const navegadorReal=typeof globalThis.document?.querySelector==='function'
 // El celular y los equipos con poca memoria conservan las distancias de antes: cada cuadra completa ocupa unos 15 MB.
 // Fuera del navegador (las pruebas) no hay pantalla que lucir: también las de antes.
 const corto=movil||!globalThis.document||(globalThis.navigator?.deviceMemory??8)<8
@@ -44,9 +66,39 @@ export const R={...PASOS[0],
  autos:corto?42:120,autosVidrio:corto?42:44,sombraAutos:corto?23:119,
  // Parqueados en la calle, y árboles con volumen antes de pasar a lámina.
  parqueados:164,copas:movil?366:476}
+export const radioCopas={value:R.copas}
+// Con el almacenamiento bloqueado, sólo nombrarlo ya es un error.
+const almacen=()=>{try{return globalThis.localStorage}catch{}}
+let perfilElegido='auto',perfilResuelto='ultra'
+export function perfilInicial(guardar=almacen()){
+ const param=q.get('perfil')
+ if(param&&param in PERFILES)return param
+ if(param==='auto')return 'auto'
+ const g=guardar?.getItem?.(CLAVE_PERFIL)
+ return g&&g in PERFILES?g:'auto'
+}
+export function aplicarPerfil(nombre,guardar=almacen()){
+ const elegido=nombre in PERFILES?nombre:'auto'
+ perfilElegido=elegido
+ const efectivo=elegido==='auto'?detectarPerfil():elegido
+ perfilResuelto=efectivo
+ Object.assign(R,PERFILES[efectivo])
+ if(dprForzado!==null)R.dpr=dprForzado
+ radioCopas.value=R.copas
+ if(guardar&&!q.has('perfil'))try{
+  if(elegido==='auto')guardar.removeItem(CLAVE_PERFIL)
+  else guardar.setItem(CLAVE_PERFIL,elegido)
+ }catch{}
+ return efectivo
+}
+export const perfilActivo=()=>({elegido:perfilElegido,efectivo:perfilResuelto})
+if(navegadorReal&&!conSliders){
+ const p=perfilInicial()
+ aplicarPerfil(p,null)
+}
 // ?alcances=cargar:800,fino:200 prueba otros valores sin panel (source/medir_tirones.mjs --consulta).
 for(const par of (q.get('alcances')||'').split(',')){const [k,v]=par.split(':');if(k in R&&Number.isFinite(+v))R[k]=+v}
-export const radioCopas={value:R.copas}
+radioCopas.value=R.copas
 // Dónde empieza y termina de apagarse la sombra de los móviles, al cuadrado: lo leen los sombreadores.
 export const alcanceSombra={value:[361,529]}
 // Los espejos se compilan y reservan al cargar.
@@ -54,8 +106,6 @@ export const topeEspejos=conSliders?48:Math.max(6,PASOS[0].espejos)
 // Por debajo de 25 cuadros por segundo sostenidos se baja un paso; por encima de 45 un buen rato, se vuelve a subir.
 export const LENTO=40,HOLGADO=22
 const VENTANA=3000,CLAVE='bogota.paso'
-// Con el almacenamiento bloqueado, sólo nombrarlo ya es un error.
-const almacen=()=>{try{return globalThis.localStorage}catch{}}
 export function ritmo(aplicar,guardar=almacen()){
  let paso=0,libre=0,fijo=false,bajadas=0,cuadros=0,tiempo=0,malas=0,buenas=0,pedir=5,subio=false
  const limpiar=()=>{cuadros=tiempo=0}
