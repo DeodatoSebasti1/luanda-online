@@ -18,7 +18,7 @@ import {uniformsLejana,solLejanoGLSL} from './sombraLejana.js'
 import {R} from './nivelGrafico.js'
 import {propioGLSL} from './propio.js'
 import {uniformesAire} from './atmosfera.js'
-import {cota} from './soloProfundidad.js'
+import {cota,esSafari} from './soloProfundidad.js'
 
 const vertice='void main(){gl_Position=vec4(position.xy,0.,1.);}'
 // Límite de la zona útil en texeles: la reserva puede ser mayor que la vista.
@@ -423,8 +423,8 @@ export function posproceso(renderer,u,{camera,sun,hemi,dibujar,propio}){
    a:destino(a,b,lineal,'Oclusión limpia'),b:destino(a,b,lineal,'Oclusión limpia'),
    n0:destino(x,y,lineal,'Destellos y haces',2),n1:destino(cuarto(x),cuarto(y),lineal,'Resplandor'),
    n2:destino(cuarto(cuarto(x)),cuarto(cuarto(y)),lineal,'Resplandor'),luces:destino(x,y,lineal,'Luces sumadas')}
-  // Sin alfa que guardar, 11 y 10 bits flotantes: la mitad de memoria.
-  for(const t of [base.n0.textures[1],base.luces.texture]){t.format=T.RGBFormat;t.internalFormat='R11F_G11F_B10F'}
+  // Sin alfa que guardar, 11 y 10 bits flotantes: la mitad de memoria. En Safari WebKit evitar MRT mixto R11F_G11F_B10F + RGBA16F.
+  if(!esSafari)for(const t of [base.n0.textures[1],base.luces.texture]){t.format=T.RGBFormat;t.internalFormat='R11F_G11F_B10F'}
   base.todos=['cruda','a','b','n0','n1','n2','luces'].map(k=>base[k])
   if(!ojos){ojos=[destino(1,1,nearest,'Iris'),destino(1,1,nearest,'Iris')];corte=true}
  }

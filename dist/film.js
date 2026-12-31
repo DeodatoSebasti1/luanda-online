@@ -4,6 +4,7 @@
 // haces llegan de las pasadas reducidas de posproceso.js (CONSOLA); el celular,
 // el dibujo por software y ?post=viejo resuelven todo aquí a resolución completa.
 import {profundidadInvertida} from './profundidad.js'
+import {esSafari,webglSeguro} from './soloProfundidad.js'
 import * as T from './three.module.min.js'
 import {contactoGLSL} from './contacto.js'
 import {fotometro,respuestaCamara} from './respuestaCamara.js'
@@ -154,9 +155,11 @@ export function porTramos(renderer,camera,tramos=4){
 
 export function film(renderer,camera,mobile,sun,{hemi}={}){
  const llaves=new URLSearchParams(globalThis.location?.search)
+ const seguro=webglSeguro()
  const alReves=profundidadInvertida(T,renderer)
+ const usaFloat=!seguro&&renderer.extensions.has('EXT_color_buffer_float')
  const target=new T.WebGLRenderTarget(2,2,{
-   type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
+   type:usaFloat?T.HalfFloatType:T.UnsignedByteType,
    depthTexture:new T.DepthTexture(2,2,alReves?T.FloatType:T.UnsignedIntType),
    minFilter:T.LinearFilter,magFilter:T.LinearFilter,
    samples:0
@@ -170,8 +173,8 @@ export function film(renderer,camera,mobile,sun,{hemi}={}){
  Object.assign(u,{marcoUV:{value:new T.Vector4()},historia:{value:null},anterior:{value:new T.Matrix4()},valido:{value:0},muestra:{value:new T.Vector2()},reposo:{value:0}})
  Object.assign(u,uniformesAire,{ojoMundo:{value:new T.Vector3()},solMundo:{value:new T.Vector3()},giroMundo:{value:new T.Matrix3()}})
  const propioVista=propio(camera)
- // Sin destinos flotantes no hay HDR que reducir: queda el filtro anterior.
- const consola=!mobile&&hemi&&llaves.get('post')!=='viejo'&&target.texture.type===T.HalfFloatType?
+ // Sin destinos flotantes o en modo seguro tras pérdida de contexto queda el filtro ligero.
+ const consola=!mobile&&!seguro&&hemi&&llaves.get('post')!=='viejo'&&target.texture.type===T.HalfFloatType?
   posproceso(renderer,u,{camera,sun,hemi,dibujar,propio:propioVista}):null
  if(consola){
   Object.assign(u,consola.uniforms,propioVista.uniforms,{vuelta:{value:0},ritmo:{value:1}})
@@ -180,8 +183,8 @@ export function film(renderer,camera,mobile,sun,{hemi}={}){
   renderer.domElement.addEventListener?.('webglcontextlost',()=>{consola.soltar();liberar()})
  }
  const secuencia=secuenciaTemporal(consola?ocho:undefined)
- // El celular no: guardar y volver a cargar la pantalla en cada corte gasta memoria y batería. ?tramos=0, para comparar.
- const entrega=mobile||llaves.get('tramos')==='0'?null:porTramos(renderer,camera)
+ // El celular y Safari no: guardar y volver a cargar la pantalla en cada corte gasta memoria y puede provocar pérdidas de contexto en Metal.
+ const entrega=mobile||esSafari||seguro||llaves.get('tramos')==='0'?null:porTramos(renderer,camera)
  const fragmentShader=`
  varying vec2 st;
  uniform sampler2D frameTex,depthTex;

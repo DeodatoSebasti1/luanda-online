@@ -1,8 +1,18 @@
+// Detección de Safari/WebKit (macOS e iOS) o modo seguro tras pérdida de contexto WebGL.
+export const esSafari=(()=>{
+ try{
+  if(new URLSearchParams(globalThis.location?.search).get('safari')==='1')return true
+  const ua=globalThis.navigator?.userAgent||''
+  return /Safari/i.test(ua)&&!/Chrome|Chromium|Edg|OPR|CriOS|FxiOS|Android/i.test(ua)
+ }catch{return false}
+})()
+export const webglSeguro=()=>{try{return globalThis.sessionStorage?.getItem('luanda.webglSeguro')==='1'}catch{return false}}
 // Un mapa de sombra sólo necesita su profundidad, pero three le reserva también una imagen de color del mismo tamaño que nadie
 // lee: 34 MB entre las siluetas y la sombra lejana. Aquí se le quita al destino recién creado. Llamar antes de dibujar: al
 // cambiar de tamaño o recuperar los gráficos three estrena destino, y vuelve a quitarse.
 const hechos=new WeakSet()
 export function soloProfundidad(renderer,destino){
+ if(esSafari||webglSeguro())return false
  const {properties,state}=renderer
  if(!properties?.get||!renderer.initRenderTarget)return false
  let marco=properties.get(destino).__webglFramebuffer

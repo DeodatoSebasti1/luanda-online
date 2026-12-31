@@ -1,6 +1,6 @@
 import {R,alcanceSombra} from './nivelGrafico.js'
 import {penumbraGLSL} from './penumbra.js'
-import {soloProfundidad,cotaDirecta,cota} from './soloProfundidad.js'
+import {soloProfundidad,cotaDirecta,cota,esSafari,webglSeguro} from './soloProfundidad.js'
 import {instalarEnTodos,uniformsLejana,mundoLejano} from './sombraLejana.js'
 
 // El mapa de la ciudad se mueve a saltos de texel. La transición, en cambio,
@@ -58,7 +58,7 @@ const filtroSol=profundidadSol+`
 let revisarSol=null
 function prepararSol(T,renderer,sh,comparar){
  const {x,y}=sh.mapSize
- if(sh.map||!renderer.capabilities.isWebGL2||renderer.shadowMap.type!==T.PCFSoftShadowMap||
+ if(esSafari||webglSeguro()||sh.map||!renderer.capabilities.isWebGL2||renderer.shadowMap.type!==T.PCFSoftShadowMap||
     Math.max(x,y)>(renderer.capabilities.ladoReal??renderer.capabilities.maxTextureSize)||
     new URLSearchParams(globalThis.location?.search).get('pcf')==='manual'||
     !comparar&&!(renderer.properties?.get&&renderer.initRenderTarget))return null

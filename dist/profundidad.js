@@ -11,10 +11,11 @@
 // three no se usa: compilaría otra variante de cada material.
 // ?profundidad=directa vuelve a la anterior, para comparar.
 // Con ella no hace falta alejar el plano cercano en vuelo (juego.js).
+import {esSafari,webglSeguro} from './soloProfundidad.js'
 export let precisa=false
 export function profundidadInvertida(T,renderer){
  const pedida=new URLSearchParams(globalThis.location?.search).get('profundidad')
- if(pedida==='directa'||!renderer.extensions?.get?.('EXT_clip_control')||!renderer.state?.buffers?.depth?.setReversed)return null
+ if(pedida==='directa'||esSafari||webglSeguro()||!renderer.extensions?.get?.('EXT_clip_control')||!renderer.state?.buffers?.depth?.setReversed)return null
  precisa=true
  const gl=renderer.getContext(),vistos=new WeakSet()
  let activa=false,factor=0,unidades=0

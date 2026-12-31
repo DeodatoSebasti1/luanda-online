@@ -1,4 +1,5 @@
 import {R,ligero as flojo} from './nivelGrafico.js'
+import {esSafari,webglSeguro} from './soloProfundidad.js'
 import {rayos} from './rayos.js'
 import {camaraEspejo} from './camaraEspejo.js'
 import {altura} from './relieve.js'
@@ -81,7 +82,7 @@ export function reflejos(T,scene,renderer,camera,mats,software,mobile){
  // precisión: a 8 bits su escalón medía tanto como la tolerancia que decide
  // entre la captura y el impacto. En celular y software sigue en 8 bits.
  if(ligero&&sereno.value[2]){sereno.value[0]=80;sereno.value[1]=130}
- const amplio=!ligero&&R.espejoHDR!==0&&renderer.extensions.has('EXT_color_buffer_float')
+ const amplio=!ligero&&!esSafari&&!webglSeguro()&&R.espejoHDR!==0&&renderer.extensions.has('EXT_color_buffer_float')
  const tipoColor=amplio?T.HalfFloatType:T.UnsignedByteType
  luzReflejo.topeRef.value=amplio?64:1
  const cubo=new T.WebGLCubeRenderTarget(tam,{
@@ -94,9 +95,10 @@ export function reflejos(T,scene,renderer,camera,mats,software,mobile){
  // La fachada ya se filtra al proyectar y al acumular el cuadro. Evitar
  // superficies RGBA16F con MSAA 4x y su resolución por cuadro.
  // Pedir 2 sólo si es nativo: WebGL puede redondear a 4 sin avisar.
+ // En Safari/WebKit evitar MSAA antes de copyTexSubImage3D para prevenir GL_INVALID_OPERATION.
  const gl=amplio?renderer.getContext():null
  const doble=gl?.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)?.includes(2)
- const muestras=software||R.espejoHDR===0?0:amplio?(doble?2:0):Math.min(renderer.capabilities.maxSamples,ligero?2:4)
+ const muestras=software||esSafari||webglSeguro()||R.espejoHDR===0?0:amplio?(doble?2:0):Math.min(renderer.capabilities.maxSamples,ligero?2:4)
  // Cada espejo se pinta en la mesa más chica donde quepa y pasa a su capa. Limpiar y
  // resolver cuesta por el tamaño de la mesa, no por la ventana usada: con una sola de
  // 848 px, una fachada lejana de 200 px costaba lo mismo que la de al lado.
