@@ -4,7 +4,7 @@ Codex preparou o fork [Luanda Online](https://github.com/DeodatoSebasti1/luanda-
 
 ## Abertura no Mac
 
-Montar o volume plugins. No Antigravity, escolher File → Open Folder… e abrir `/Volumes/plugins/LuandaOnline/worktrees/antigravity`. Confirmar com `git status -sb` que a branch é `feature/antigravity-setup`. Codex usa `/Volumes/plugins/LuandaOnline/worktrees/codex`. Reservar `repository` para a base estável.
+Montar o volume plugins. Na página Home do Antigravity, abrir o menu de projectos no fundo da caixa de mensagem, escolher New Project → Add Folder, seleccionar apenas a pasta indicada e clicar em Create. Pasta a seleccionar — `/Volumes/plugins/LuandaOnline/worktrees/antigravity`. Confirmar com `git status -sb` que a branch é `feature/antigravity-setup`. Codex usa `/Volumes/plugins/LuandaOnline/worktrees/codex`. Reservar `repository` para a base estável.
 
 A clonagem parcial preserva o histórico e descarrega conteúdos a pedido. Cada área mostra apenas os ficheiros da raiz. Depois da autorização, usar `git sparse-checkout add nome-da-pasta` na área própria apenas para os directórios necessários. A primeira leitura pode exigir Internet e espaço adicional.
 
