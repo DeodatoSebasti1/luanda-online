@@ -15,6 +15,7 @@
 // mitad de ancho y el detalle angular resulta el mismo.
 import * as T from './three.module.min.js'
 import {uniformsLejana,solLejanoGLSL} from './sombraLejana.js'
+import {R} from './nivelGrafico.js'
 import {propioGLSL} from './propio.js'
 import {uniformesAire} from './atmosfera.js'
 import {cota} from './soloProfundidad.js'
@@ -58,13 +59,15 @@ export const composicionGLSL=`
 
 // Mapa de sombras cercano de Three (la forma de leer su cota la pone `pase`) y, fuera
 // de él, el lejano de sombraLejana.js.
+// Sin destino de profundidad no se debe enlazar un sampler2DShadow a la textura de reserva.
+const conMapaLejano=R.sombrasLejanas!==0
 const solGLSL=`
  #include <packing>
  uniform sampler2D mapaSol;
  uniform mat4 vistaASol,vistaAMundo;
  uniform float haySol;
  uniform vec3 solVista;
- ${solLejanoGLSL}
+ ${conMapaLejano?solLejanoGLSL:''}
  // x: al sol, y: confianza (0 fuera de los mapas). q en el mapa cercano,
  // m en el mundo.
  vec2 alSol(vec3 q,vec3 m){
@@ -72,7 +75,7 @@ const solGLSL=`
   float dentro=haySol*(1.-smoothstep(.43,.49,max(b.x,b.y)));
   vec2 r=vec2(0.);
   if(dentro>0.)r=vec2(step(q.z,unpackRGBAToDepth(textureLod(mapaSol,q.xy,0.))),dentro);
-  if(dentro<1.&&ajusteLejano.x>.5)r=vec2(mix(solLejano(m),r.x,dentro),1.);
+  ${conMapaLejano?'if(dentro<1.&&ajusteLejano.x>.5)r=vec2(mix(solLejano(m),r.x,dentro),1.);':''}
   return r;
  }`
 
