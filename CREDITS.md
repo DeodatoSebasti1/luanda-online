@@ -45,3 +45,7 @@ Third party models were reduced, split into parts and recolored for the game.
 O projecto parte de [Bogotown](https://github.com/juliannunezbarrero/bogotown/tree/a9717f8c9bbb611c8793b37cdd2dc238a3fb2f50), de Julián Núñez e colaboradores, © 2026. A [licença MIT](LICENSE) acompanha o código original. Os recursos de terceiros mantêm as respectivas licenças e atribuições indicadas acima.
 
 A fase 0.1 não acrescentou mapas, modelos, texturas ou áudio. Para cada recurso futuro, registar autor, ligação à fonte, licença, alterações e localização no projecto antes da integração.
+
+### Marginal de Luanda — experiência 0.3
+
+A base derivada em `source/luanda/celdas/` é disponibilizada sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). © [Contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright). O conversor recorta, projecta e quantiza as geometrias, estima larguras e pisos e deriva as bermas e o polígono marítimo. A captura em docs usa estes dados e o motor e recursos creditados acima.
