@@ -77,3 +77,9 @@ As 16 células carregaram e houve deslocamento a pé e de carro. O ensaio de col
 Autorizada a integração em feature/codex-setup. As instruções de espera anteriores ficam como histórico.
 
 Integração 47f72559. O novo arranque usa source/luanda/servidor.py na porta 8000, separado do ensaio histórico da fase 0.3. Não servir a raiz do repositório. O modo Luanda usa os módulos partilhados de dist sem o arranque de Bogotá.
+
+## Entrega 0.5 — estado actual
+
+Ler [relatório](docs/FASE_0_5_ARQUITETURA_HIBRIDA.md) e TASKS antes de editar. A branch feature/codex-setup contém a fase 0.4 e a Marginal. A branch do Antigravity não foi alterada. O servidor local usa `/usr/bin/python3 source/luanda/servidor.py` no worktree do Codex. Confirmar a aplicação na porta 8000 antes de iniciar outro servidor. Os dados já estão versionados. O fornecedor regional dispensa os mapas de Bogotá.
+
+Os testes do Chrome passaram nos cinco modos após corrigir o shader do Económico. Os ensaios são individuais e curtos. Não extrapolar para salas, trânsito ou dispositivos móveis. A verificação global de derivados de Bogotá continua pendente. Prioridades propostas para o Antigravity após autorização — Safari e perda de contexto, estabilidade prolongada, perfis em Retina, transições entre células e inclinações. Não iniciar a fase 0.6 nem expandir o mapa sem autorização.
