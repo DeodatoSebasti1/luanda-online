@@ -1598,7 +1598,7 @@ function fijarPiezas(g){
   m.matrixAutoUpdate=false
  })
 }
-export function createCars(){
+export function createCars(flota){
  materiales()
  let places=[[2.06,-135.85,0,0x8c1720,1],[-2.21,-178,PI,0xc2c4c4,0],[2.22,-203,0,0x1e3040,1],[-2.62,-85,PI,0x263440,1],[2.39,-55,0,0xd8d7d1,0],[-2.57,-29,PI,0x474842,0],[-87.02,-119,0,0x82201e,0],[-91.38,-174,PI,0x2a3743,1],[-92.52,-78,PI,0xdddddc,1],[-71,-227.04,PI/2,0x4d5d66,1],[52,-1.87,-PI/2,0xe7e3db,0],[34,-226.81,PI/2,0x315477,0]]
  let code=['KRY 416','DMP 893','JWN 932','LHN 135','CCX 183','VFR 307','MSL 825','KVM 052','NRM 870','JFN 548','DAT 319','HMT 818']
@@ -1636,6 +1636,16 @@ export function createCars(){
   if(taxi&&!real)obj.scale.set(.928,.965,.886)
   ubicarAuto(q,x,z,a);scene.add(obj)
   return q
+ }
+ if(flota){
+  for(const {modelo,x,z,a,color,placa} of flota){
+   const indice=perfilesCarro.findIndex(p=>p[6]===modelo)
+   if(indice<0)throw Error('Modelo desconocido: '+modelo)
+   const q=add(x,z,a,color,0,placa,false,-1,indice)
+   q.salud=100
+   cars.push(q)
+  }
+  return
  }
  for(let i=0;i<places.length;i++)cars.push(add(...places[i],code[i]))
  // Un carro oculto de cada modelo de la Policía sirve de donante a las

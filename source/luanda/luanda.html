@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-AO"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luanda Online · Marginal</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e2732;color:white;font:14px system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
+header,footer,aside,#track{position:fixed;display:flex;align-items:center;gap:12px}
+header{top:0;width:100%;padding:20px 24px;justify-content:space-between;background:linear-gradient(#041822ba,transparent);text-shadow:0 1px 5px #0009}
+small{font-size:11px;font-weight:750;letter-spacing:3px}h1{font-size:clamp(16px,2.1vw,28px);margin:4px 0}
+button,select,aside,footer{background:#0b202be6;color:white;border:1px solid #ffffff36;border-radius:12px;padding:10px;font:inherit}
+button,select{cursor:pointer}button:hover,select:hover{background:#21586b}
+footer{bottom:18px;left:20px;font-size:12px}aside{right:20px;bottom:18px;font-weight:650}b{color:#ffd27a}
+a{color:inherit}#track{inset:0;background:#0b242f;justify-content:center;flex-direction:column;letter-spacing:2px}
+#track:after{content:"";height:3px;width:calc(220px * var(--avance,0.06));background:#ffc55b}
+[hidden]{display:none!important}#credito{position:fixed;right:6px;bottom:1px;font-size:10px;background:#082330bd}
+@media(max-width:760px){footer{display:none}header{padding:10px}button,select{font-size:12px;padding:6px}nav{max-width:48%}}
+</style>
+<canvas id="game"></canvas>
+<header><div><small>LUANDA ONLINE &nbsp; / &nbsp; MARGINAL</small><h1 id="via">Baía de Luanda</h1></div>
+<nav><button id="vista">Vista aérea</button> <button id="hora">16h</button>
+<select aria-label="Perfil gráfico" id="perfil"><option value="auto">Automático</option><option value="economico">Económico</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option><option value="ultra">Ultra</option></select></nav></header>
+<footer><span><b>WASD</b> Mover</span><span><b>Shift</b> Correr</span><span><b>Espaço</b> Travar</span><span><b>V</b> Vista</span></footer>
+<aside id="estado"></aside>
+<div id="credito">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · ODbL &nbsp; <a href="https://github.com/DeodatoSebasti1/luanda-online/blob/feature/codex-setup/CREDITS.md">Copernicus e créditos</a></div>
+<div id="track"><small>LUANDA ONLINE</small><strong id="status">A preparar a Marginal…</strong></div>
+<script type="module">
+import {ciudad} from '/luanda/region.js'
+globalThis.regionSolar=ciudad
+import('/luanda/inicio.js').catch(e=>{document.querySelector('#status').textContent=e.message;console.error(e)})
+</script></html>

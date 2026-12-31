@@ -215,7 +215,7 @@ function suelo(...args){
  for(const _ of fasesSuelo(...args)){}
 }
 const aguaPropia=malla=>malla==='simonBolivar'||malla==='lagartos'||malla==='canal'||malla==='humedal'
-function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,obra94){
+function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,obra94,region){
  if(cauces.has(i+'_'+j))zonas=zonas.flatMap(q=>q[0]>=6&&q[0]<=8?senderoARas(q[1]).map(r=>[q[0],r,...q.slice(2)]):[q])
  // Pisos de predios sin adoquinar: [material, color, metros por repetición, desnivel]. Los usan las
  // zonas de plaza con apellido ([5,puntos,'recebo']) y, para la tierra, la máscara de sueloPintado.js.
@@ -708,13 +708,14 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
  if(mats.corriente&&mats.estanque){
   // Fuera del núcleo no hay catálogo: el agua sale de las zonas de la celda, salvo donde la
   // dibuja el módulo del canal de la 127.
-  const agua=redAgua[i+'_'+j]??(sectorUrbano(i,j)||!rio127&&(abs(i)>11||abs(j)>11)?zonas.filter(([t,,malla])=>!aguaPropia(malla)&&(t===3||t===9||t===10))
+  const agua=region?region.agua(zonas):redAgua[i+'_'+j]??(sectorUrbano(i,j)||!rio127&&(abs(i)>11||abs(j)>11)?zonas.filter(([t,,malla])=>!aguaPropia(malla)&&(t===3||t===9||t===10))
    // El agua de completar_zonas.mjs puede ir sobre un parque ya dibujado: sube 8 cm para que el
    // pasto, que se triangula distinto, no asome por el espejo. En un cauce hondo la diferencia es mayor.
    .map(([t,r,malla])=>[t===3?0:t===9?2.64:6.64,t!==3?0:cauces.has(i+'_'+j)?.2:malla==='cobertura'?.08:0,r]):[])
   const laminas=agua.filter(q=>!q[0]).map(q=>q[2])
   for(const [ancho,fase,r] of agua){
    if(ancho===7&&rio127?.sustituyeAgua127(i+'_'+j,r))continue
+   if(region){yield* poligono(r,'solid',region.colorMar,.21,1);continue}
    if(!ancho){yield* poligono(r,'estanque',0xffffff,.151+fase,1);continue}
    let recorridoAgua=fase
    yield* tramo(r,(l,P,banda,x,z,u,v,k)=>{
@@ -1465,7 +1466,7 @@ function reabrirSector(){
  delete this.updateMatrixWorld
  this.removeEventListener('childadded',reabrirSector)
 }
-function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
+function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo,region){
  prepararMuros()
  const b=new Batch(g,false),alCompletar=[]
  if(n===2)b.apoyoSalto=scene.userData.saltos?.lote(g)
@@ -1487,6 +1488,7 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
  if(calle)d=calle.preparar(t,d,n)??d
  const dCalle=d
  if(fotos)d=fotos.quitar(d)
+ if(!region){
  separadores(b,d,n,t.i,t.j)
  yield* dibujarSeparadoresNorte(b,t.i,t.j)
  yield
@@ -1494,12 +1496,13 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
  if(typeof dibujarFerrocarril==='function')yield* dibujarFerrocarril(b,t.id,n)
  yield* dibujarObras(b,t.id,n,altura)
  yield* dibujarParques(b,t.id,n,altura)
- const grupos=conjuntoDe(t.id)
- const lotes=grupos?d[1].filter(([id])=>!grupos.some(g=>g.mod.sustituye?.(id,t.id,n)||(n===2||g.dibujo==='parqueVirrey'||g.dibujo==='felicidad'||g.dibujo==='moderno'||g.dibujo==='japon'||g.dibujo==='octava')&&g.ids?.has(id))):d[1]
+ }
+ const grupos=region?null:conjuntoDe(t.id)
+ const lotes=region?region.lotes(b,d,n):grupos?d[1].filter(([id])=>!grupos.some(g=>g.mod.sustituye?.(id,t.id,n)||(n===2||g.dibujo==='parqueVirrey'||g.dibujo==='felicidad'||g.dibujo==='moderno'||g.dibujo==='japon'||g.dibujo==='octava')&&g.ids?.has(id))):d[1]
  if(!n&&t.i<2){
   // Una celda distante también puede contener cientos de predios.
   for(let i=0;i<lotes.length;i+=6){
-   edificios(b,lotes.slice(i,i+6),n)
+   edificios(b,lotes.slice(i,i+6),n,[],region?d:undefined)
    yield
   }
   for(const [id] of fotos?.predios??[]){yield* catalogo.dibujarFoto(b,fotos,id,n);yield}
@@ -1545,7 +1548,8 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
  // Los predios ya han registrado qué garajes llegan al andén.
  yield
  const suelo=fotos?.suelo(d)??d
- yield* fasesSuelo(b,t.i,t.j,suelo,n,obra94)
+ yield* fasesSuelo(b,t.i,t.j,suelo,n,obra94,region)
+ if(!region){
  if(t.id==='4_5')yield* patioLiceo(b,n)
  if(t.j<=-4)yield* entornoNorte(T,mats,b,d,n,t)
  if(n===2)yield* jardines(b,suelo,t.i,t.j)
@@ -1573,6 +1577,7 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo){
   }
   yield* calle.detalle({b:fotos?fotos.fueraDe(b):b,t,d:dCalle,n,altura,T,mats:locales})
   yield* ajustarAvisos(locales,n,prepararProgramas?.aviso,t.repinta)
+ }
  }
  if(b.terminar)yield* b.terminar()
  else b.finish()
@@ -1652,7 +1657,7 @@ const radio=mobile?406:530
 const corto=(globalThis.navigator?.deviceMemory??8)<8
 const radioVuelo=mobile?406:corto?700:1000,medioVuelo=mobile?214:1100,finoVuelo=mobile?88:corto?250:450
 const cuadro=(x,z,i,j)=>hypot(max(0,abs(x-i*256)-128),max(0,abs(z+115-j*256)-128))
-export function sectores(prepararProgramas,cortar,medir,calles){
+export function sectores(prepararProgramas,cortar,medir,calles,region){
  // El catálogo es opcional. Si llega tarde, mantener la cuadra visible
  // mientras se prepara el reemplazo con el mismo presupuesto de trabajo.
  const modelosFoto=new Map(),esperanModelo=new Set()
@@ -1800,6 +1805,7 @@ export function sectores(prepararProgramas,cortar,medir,calles){
 25:74`.split('\n').flatMap(f=>{const [i,z]=f.split(':');return z?z.split(',').map(j=>i+'_'+j):[]}))
  // CELDAS4 fin
  async function descargar(t,signal,extra){
+  if(region)return descomprimir(await region.leer(t.id,signal))
   const carpeta=sectorUrbano(t.i,t.j)?'urbana/':sectoresNorte.has(t.id)?'norte/':''
   const version=versionesUrbanas[t.id]??(celdas4.has(t.id)?4:carpeta==='urbana/'&&arbolado3.has(t.id)?3:2)
   const r=await fetch('ciudad/'+carpeta+t.id+'.bin?arbolado='+version,{signal,priority:t.d<165?'high':'auto',...extra})
@@ -1823,8 +1829,8 @@ export function sectores(prepararProgramas,cortar,medir,calles){
   },20000)}
   // En celular el reloj arranca cuando a la descarga le toca el turno (turnos.js).
   if(!telefono)contar()
-  pedirModelos(t.id,t.i,t.j)
-  Promise.all([descargar(t,ctrl.signal,telefono?{alEmpezar:contar}:null),cargarPagina(t.i*256,t.j*256-115),prepararSede(t.id),calles?.preparar(t.id),
+  if(!region)pedirModelos(t.id,t.i,t.j)
+  Promise.all([descargar(t,ctrl.signal,telefono?{alEmpezar:contar}:null),cargarPagina(t.i*256,t.j*256-115),region?null:prepararSede(t.id),calles?.preparar(t.id),
    // Obras que dibuja una celda sobre el relieve de la página vecina: el Liceo y las gradas de la 84A frente al Andino.
    // Sin ella en memoria se armaban con la cota del horizonte y quedaban medio metro corridas.
    t.id==='4_5'?cargarPagina(919,990):t.id==='2_5'?cargarPagina(480,990):null]).then(([raw])=>{
@@ -1844,7 +1850,7 @@ export function sectores(prepararProgramas,cortar,medir,calles){
   const raw=recibidos.get(t.id)
   recibidos.delete(t.id)
   try{
-   const d=abrir(raw,t.id)
+   const d=region?region.abrir(raw,t.id):abrir(raw,t.id)
    cortar?.despejar?.(d)
    cache.set(t.id,d)
    const topeCache=R.cacheCeldas??(telefono?30:55)
@@ -1973,11 +1979,11 @@ export function sectores(prepararProgramas,cortar,medir,calles){
    const mira=(movimiento?.a??0)+(movimiento?.seat&&movimiento.aim||0),fx=Math.sin(mira),fz=-Math.cos(mira)
    const alcanceR=sube?max(radioVuelo,R.cargar):R.cargar,celdasR=floor(alcanceR/256)+2
    for(let i=a-celdasR;i<=a+celdasR;i++)for(let j=c-celdasR;j<=c+celdasR;j++){
-    if((abs(i)>11||abs(j)>11)&&!sectoresNorte.has(i+'_'+j)&&!sectorUrbano(i,j))continue
+    if(region?!region.contiene(i,j):(abs(i)>11||abs(j)>11)&&!sectoresNorte.has(i+'_'+j)&&!sectorUrbano(i,j))continue
     const d=cuadro(x,z,i,j),id=i+'_'+j,old=activos.get(id)?.n??-1
     const delante=avance?min(d,cuadro(X,Z,i,j)):d
     // Algunas celdas de montaña se cargan desde más cerca: las tapa el cerro (urbana.js).
-    if(d>(sube||typeof alcanceCelda!=='function'?alcanceR:min(alcanceR,alcanceCelda(id))))continue
+    if(d>(region||sube||typeof alcanceCelda!=='function'?alcanceR:min(alcanceR,alcanceCelda(id))))continue
     // Lo que ya quedó atrás del avión no se arma ni se mejora: conserva lo que tenga.
     const atras=sube&&d>200&&(i*256-x)*Math.sin(movimiento.a)-(j*256-115-z)*Math.cos(movimiento.a)<-120
     if(atras&&(old<0||d>500))continue
@@ -2080,7 +2086,7 @@ export function sectores(prepararProgramas,cortar,medir,calles){
    medir?.('construcción',t.id,t.n)
    t.destino=destino;t.repinta=calles?.repinta?.(t.id)
    if(sinEspejo)espejada.set(t.id,now+20000)
-   tarea={g,t,d,q,base,provisional,catalogo,aPie:movimiento&&!movimiento.seat,pasos:construir(t,d,t.n,locales,g,prepararProgramas,cortar,calles?.modelo(t.id),catalogo)}
+   tarea={g,t,d,q,base,provisional,catalogo,aPie:movimiento&&!movimiento.seat,pasos:construir(t,d,t.n,locales,g,prepararProgramas,cortar,calles?.modelo(t.id),catalogo,region)}
    return turno(x,z,now,presupuesto)
   }
   pendientes=false

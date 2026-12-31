@@ -979,35 +979,37 @@ export function edificios(b,datos,nivel,locales=[],sector,suelo,diferir=false){
  preparar()
  for(const [id,pisos,perfil,ring,frentes] of datos){
    if(ring.length<3)continue
-   if(id>=54597533&&id<=54618125){
-     const colegio=dibujarLiceo(b,id,pisos,ring,nivel,T,diferir&&datos.length===1)
-     if(colegio===true)continue
-     if(colegio)return colegio
-   }
    const porPasos=diferir&&datos.length===1
-   const especial=typeof clinicaCountry==='function'&&clinicaCountry(T,mats,b,id,nivel,ring,porPasos)||
-     typeof obraQuince==='function'&&obraQuince(T,mats,b,id,nivel,ring,porPasos)||
-     typeof autoSur==='function'&&autoSur(T,mats,b,id,nivel,ring,porPasos)||
-     typeof autoNorte==='function'&&autoNorte(T,mats,b,id,nivel,ring,porPasos)||
-     typeof autoCentro==='function'&&autoCentro(T,mats,b,id,nivel,ring,porPasos)||
-     typeof frente85==='function'&&frente85(T,mats,b,id,nivel,porPasos)
-   if(especial===true)continue
-   if(especial)return especial
-   if(id===idEstacion){estacion69(b,nivel);continue}
-   if(id===147818341&&typeof cinemania==='function'&&cinemania(T,mats,b,id,ring,nivel))continue
-   const usaquen=typeof hacienda==='function'&&hacienda(T,mats,b,id,pisos,ring,nivel,frentes,porPasos)
-   if(usaquen===true)continue
-   if(usaquen)return usaquen
-   if(typeof santafe==='function'&&santafe(T,mats,b,id,pisos,ring,nivel))continue
-   if(typeof edificioBonaventto==='function'&&edificioBonaventto(b,id,ring,nivel))continue
-   const noroeste=noroccidente?.(T,mats,b,id,pisos,ring,nivel,porPasos)
-   if(noroeste===true)continue
-   if(noroeste)return noroeste
-   if(id===290958839||id===1021602355||id===1371193890||id===1906796595){
-     const construir=id===290958839||id===1021602355?andino:unilago
-     const pasos=construir(T,mats,b,id,ring,nivel,diferir&&datos.length===1)
-     if(pasos)return pasos
-     continue
+   if(!sector?.genericos){
+    if(id>=54597533&&id<=54618125){
+      const colegio=dibujarLiceo(b,id,pisos,ring,nivel,T,diferir&&datos.length===1)
+      if(colegio===true)continue
+      if(colegio)return colegio
+    }
+    const especial=typeof clinicaCountry==='function'&&clinicaCountry(T,mats,b,id,nivel,ring,porPasos)||
+      typeof obraQuince==='function'&&obraQuince(T,mats,b,id,nivel,ring,porPasos)||
+      typeof autoSur==='function'&&autoSur(T,mats,b,id,nivel,ring,porPasos)||
+      typeof autoNorte==='function'&&autoNorte(T,mats,b,id,nivel,ring,porPasos)||
+      typeof autoCentro==='function'&&autoCentro(T,mats,b,id,nivel,ring,porPasos)||
+      typeof frente85==='function'&&frente85(T,mats,b,id,nivel,porPasos)
+    if(especial===true)continue
+    if(especial)return especial
+    if(id===idEstacion){estacion69(b,nivel);continue}
+    if(id===147818341&&typeof cinemania==='function'&&cinemania(T,mats,b,id,ring,nivel))continue
+    const usaquen=typeof hacienda==='function'&&hacienda(T,mats,b,id,pisos,ring,nivel,frentes,porPasos)
+    if(usaquen===true)continue
+    if(usaquen)return usaquen
+    if(typeof santafe==='function'&&santafe(T,mats,b,id,pisos,ring,nivel))continue
+    if(typeof edificioBonaventto==='function'&&edificioBonaventto(b,id,ring,nivel))continue
+    const noroeste=noroccidente?.(T,mats,b,id,pisos,ring,nivel,porPasos)
+    if(noroeste===true)continue
+    if(noroeste)return noroeste
+    if(id===290958839||id===1021602355||id===1371193890||id===1906796595){
+      const construir=id===290958839||id===1021602355?andino:unilago
+      const pasos=construir(T,mats,b,id,ring,nivel,diferir&&datos.length===1)
+      if(pasos)return pasos
+      continue
+    }
    }
    const aspecto=aspectoEdificio(id,perfil,pisos)
    const {uso,semilla,azotea}=aspecto

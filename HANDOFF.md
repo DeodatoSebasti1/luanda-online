@@ -75,3 +75,5 @@ As 16 células carregaram e houve deslocamento a pé e de carro. O ensaio de col
 ## Fase 0.5
 
 Autorizada a integração em feature/codex-setup. As instruções de espera anteriores ficam como histórico.
+
+Integração 47f72559. O novo arranque usa source/luanda/servidor.py na porta 8000, separado do ensaio histórico da fase 0.3. Não servir a raiz do repositório. O modo Luanda usa os módulos partilhados de dist sem o arranque de Bogotá.

@@ -49,3 +49,13 @@ A fase 0.1 não acrescentou mapas, modelos, texturas ou áudio. Para cada recurs
 ### Marginal de Luanda — experiência 0.3
 
 A base derivada em `source/luanda/celdas/` é disponibilizada sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). © [Contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright). O conversor recorta, projecta e quantiza as geometrias, estima larguras e pisos e deriva as bermas e o polígono marítimo. A captura em docs usa estes dados e o motor e recursos creditados acima.
+
+### Fase 0.5 — Marginal
+
+- A costa e os dados auxiliares de implantação em `source/luanda/` derivam da mesma [extracção OSM](https://api.openstreetmap.org/api/0.6/map?bbox=13.2292,-8.8170,13.2400,-8.8064). © Contribuidores do OpenStreetMap, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Os ficheiros derivados são fornecidos no repositório.
+- `cotas.json` é uma amostra filtrada do [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), mosaico S09 E013. Aviso obrigatório para dados modificados —
+
+  produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+- [Kia Picanto GT-Line](https://sketchfab.com/3d-models/b4fd928f3e814ef29900c706bccc344d), niev (Nieve5677), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Versão reduzida do Bogotown, cor e matrícula configuradas para o ensaio. Ver [catálogo](dist/autos/creditos.html).
+- Modelos de personagem Microsoft Rocketbox, Three.js e folhagem EZ Tree sob as licenças MIT indicadas acima. Texturas e céu de Poly Haven e ambientCG sob CC0. A inclusão no catálogo de candidatos não equivale a uma selecção final.

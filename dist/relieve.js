@@ -29,7 +29,10 @@ async function matriz(path,w,h,escala){
  for(let i=0;i<a.length;i++)a[i]/=escala
  return a
 }
+let proveedor
+export function usarTerreno(fn){proveedor=fn;revisionRelieve++}
 export function cargarPagina(x,z){
+ if(proveedor)return Promise.resolve()
  const i=Math.round(x/768),j=Math.round((z+115)/768),id=i*256+j
  if(filas.has(id)){
   const activa=filas.get(id)
@@ -58,6 +61,7 @@ export async function cargarRelieve(){
 function mezcla(a,b,c,d,t){return (a+4*b+c+t*(3*(c-a)+t*(3*(a-2*b+c)+t*(-a+3*b-3*c+d))))/6}
 function fila(d,i,t){return mezcla(d[i-1],d[i],d[i+1],d[i+2],t)}
 export function lejana(x,z){
+ if(proveedor)return proveedor(x,z)
  if(!fondo)return 0
  const X=Math.min(699.999,Math.max(0,x/48+400)),Z=Math.min(1054.999,Math.max(0,z/48+432))
  const i=X|0,j=Z|0,t=X-i,k=j*701+i
@@ -73,6 +77,7 @@ function margen(x,z){
  }
 }
 export function altura(x,z){
+ if(proveedor)return proveedor(x,z)
  const u=Math.round(x/768),v=Math.round((z+115)/768)
  const d=filas.get(u*256+v)
  return d?cotaPagina(d,u,v,x,z):margen(x,z)??lejana(x,z)

@@ -123,7 +123,7 @@ const renderFilm=film(renderer,camera,mobile||software,sun,{hemi})
 export const suavizado=renderFilm
 let cielo
 export let hour=0,horaLocal=-1
-const reloj=scene.userData.reloj=relojSolar(T)
+const reloj=scene.userData.reloj=relojSolar(T,globalThis.regionSolar)
 const levels={value:0}
 export let luz=null
 // ?escala3d=auto: en resolución nativa, bajar sólo la vista 3D (hasta 75 %)
@@ -350,7 +350,7 @@ export let texturasListas=Promise.resolve()
 export async function setup(){
  anticiparActores()
  const gi=new URLSearchParams(globalThis.location?.search).get('gi')
- const luz=gi==='0'?null:prepararLuz(T,gi)
+ const luz=globalThis.regionSolar||gi==='0'?null:prepararLuz(T,gi)
  const files='red_brick red_bricks_04 red_bricks_04N concrete_wall_004 concrete_pavement_02 concrete_pavement_02N concrete_floor_02 red_brick_pavers asphalt_02 asphalt_02N cesped cortezas oak ash arbolado sky ao wooden_lounge lebombo variacion_suelo granos_asfalto'.split(' ')
  let n=0
  const llegan=[],livianas=comprimidas(renderer)

@@ -5,9 +5,9 @@ import {luzDelDia} from './luzDelDia.js'
 
 // Hora solar aproximada del equinoccio, a 4,68° N. Las bases de mediodía
 // y occidente incluyen el giro del plano urbano respecto al norte.
-export function relojSolar(T){
- const lat=4.68*Math.PI/180
- const oeste=new T.Vector3(-.889,0,.4579).normalize()
+export function relojSolar(T,local){
+ const lat=(local?.lat??4.68)*Math.PI/180
+ const oeste=local?new T.Vector3(-1,0,0):new T.Vector3(-.889,0,.4579).normalize()
  const cenit=new T.Vector3(oeste.z*Math.sin(lat),Math.cos(lat),-oeste.x*Math.sin(lat))
  const rumbo=new T.Vector3(),fase=new T.Vector2()
  function fijar(h){
