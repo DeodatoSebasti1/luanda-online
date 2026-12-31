@@ -70,3 +70,14 @@ Do not run `--todo` or loop over `prueba_*.mjs`: they repeat what did not change
 ## Checking things in the browser
 
 `?lugar=centro` opens at a place (keys in `dist/urbana.js`), `?idioma=en` changes the language, `?pruebas=1` adds tools in the pause menu and the keys I, L and T, and `?avioneta=1` starts on the runway.
+
+## Luanda Online — colaboração
+
+As instruções anteriores descrevem o Bogotown original. As coordenadas e a publicação em bogo.town pertencem ao projecto de origem. O fork não tem publicação configurada pela equipa.
+
+1. Antes de editar, ler TASKS.md e HANDOFF.md, confirmar a autorização da fase, executar `git fetch origin` e `git status -sb`. Confirmar a branch e o responsável. Se houver alterações inesperadas, coordenar antes de avançar.
+2. Codex trabalha em `worktrees/codex` na branch `feature/codex-setup`. Antigravity trabalha em `worktrees/antigravity` na branch `feature/antigravity-setup`. Estes caminhos são relativos à pasta externa LuandaOnline. Cada agente actualiza apenas a sua área.
+3. Reservar os ficheiros em TASKS.md antes de editar. Aguardar confirmação do outro agente em caso de sobreposição, incluindo nos documentos partilhados. Registar decisões, alterações, testes e pendências em HANDOFF.md.
+4. Sincronizar pelo GitHub em `origin`. Usar `upstream` apenas para leitura. Publicar a branch própria e propor integração em `develop` no fork. Nunca editar ou integrar directamente em `main`. Não usar force push, reset destrutivo ou limpeza de ficheiros.
+5. Executar os testes pertinentes antes da integração. Para alterações exclusivamente documentais, verificar o diff, os caminhos e as atribuições. Para código, seguir o guia técnico acima. Não guardar segredos, tokens ou credenciais no Git.
+6. Escrever a documentação do projecto em português. Manter a licença e as atribuições originais. Registar a origem e a licença de cada recurso novo em CREDITS.md.

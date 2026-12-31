@@ -39,3 +39,9 @@ The terrain of Soacha is an adaptation of the IGAC cartography (triangulated, sm
 - **Rendering engine:** [Three.js](https://threejs.org), [MIT](dist/three.txt).
 
 Third party models were reduced, split into parts and recolored for the game.
+
+## Luanda Online — atribuição da base
+
+O projecto parte de [Bogotown](https://github.com/juliannunezbarrero/bogotown/tree/a9717f8c9bbb611c8793b37cdd2dc238a3fb2f50), de Julián Núñez e colaboradores, © 2026. A [licença MIT](LICENSE) acompanha o código original. Os recursos de terceiros mantêm as respectivas licenças e atribuições indicadas acima.
+
+A fase 0.1 não acrescentou mapas, modelos, texturas ou áudio. Para cada recurso futuro, registar autor, ligação à fonte, licença, alterações e localização no projecto antes da integração.
