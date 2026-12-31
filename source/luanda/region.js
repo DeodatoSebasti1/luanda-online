@@ -8,7 +8,7 @@ export const ciudad={
 }
 // El proveedor puede añadir geometría al Batch y conserva el contorno físico.
 export const modelos=new Map(),adaptaciones=new Map()
-export function crearRegion(cotas,costa){
+export function crearRegion(cotas,costa,puntos){
  const [a,b,c,d]=ciudad.limites
  const limitar=v=>Math.min(35.99999,Math.max(0,v))
  function orilla(x){
@@ -33,7 +33,7 @@ export function crearRegion(cotas,costa){
    if(!r.ok)throw Error('Celda '+id+' '+r.status)
    return r.arrayBuffer()
   },
-  abrir(datos){
+  abrir(datos,id){
    const [vias,lotes,zonas,arboles,bordes,senales]=datos
    const metros=p=>{p[0]/=10;p[1]/=10}
    for(const v of vias)v[3].forEach(metros)
@@ -42,6 +42,11 @@ export function crearRegion(cotas,costa){
    for(const v of bordes)v.forEach(metros)
    arboles.forEach(metros)
    for(const v of senales){v[1]/=10;v[2]/=10}
+   for(const [tipo,x,z] of puntos[id]??[]){
+    if(z<=orilla(x)+1)continue
+    if(tipo===1)senales.push([1,x,z])
+    else arboles.push([x,z,7,3])
+   }
    datos.ids=lotes.map(q=>q[0])
    datos.genericos=true
    return datos

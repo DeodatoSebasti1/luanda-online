@@ -14,7 +14,7 @@ class Local(SimpleHTTPRequestHandler):
         ruta=unquote(urlsplit(path).path)
         if ruta=='/':
             return str(base/'luanda.html')
-        if re.fullmatch(r'/luanda/(region.js|inicio.js|cotas.json|costa.json|celdas/-?\d+_-?\d+\.bin)',ruta):
+        if re.fullmatch(r'/luanda/(region\.js|inicio\.js|cotas\.json|costa\.json|puntos\.json|celdas/-?\d+_-?\d+\.bin)',ruta):
             return str(base/ruta[8:])
         archivo=Path(super().translate_path(path))
         clave=archivo.relative_to(dist).parts

@@ -11,7 +11,7 @@ import {protagonista} from '/protagonista.js'
 
 const el=id=>document.getElementById(id)
 const json=async nombre=>(await fetch('/luanda/'+nombre+'.json')).json()
-const region=crearRegion(...await Promise.all(['cotas','costa'].map(json)))
+const region=crearRegion(...await Promise.all(['cotas','costa','puntos'].map(json)))
 usarTerreno(region.altura)
 const perdidas={total:0}
 el('game').addEventListener('webglcontextlost',e=>{
@@ -38,7 +38,7 @@ const plan=ritmo(paso=>suavizado.parte(paso.vista))
 resize()
 addEventListener('resize',resize)
 const teclas=new Set()
-let aerea=false,hora=16,tiempo=0,anterior=0,cuadros=0,ultimo=0
+let aerea=false,hora=16,anterior=0,cuadros=0,ultimo=0
 function vista(){
  aerea=!aerea
  el('vista').textContent=aerea?'Voltar à rua':'Vista aérea'
@@ -51,6 +51,7 @@ el('hora').onclick=()=>{
 }
 addEventListener('keydown',e=>{
  if(e.target.tagName==='SELECT')return
+ if(e.code==='Space')e.preventDefault()
  teclas.add(e.code)
  if(e.repeat)return
  if(e.code==='KeyV')vista()
@@ -59,12 +60,14 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>teclas.delete(e.code))
 addEventListener('blur',()=>teclas.clear())
 el('game').onpointermove=e=>{if(e.buttons&&!p.seat)p.a+=e.movementX*.005}
+for(const control of document.querySelectorAll('button'))control.addEventListener('click',()=>control.blur())
 const tecla=k=>Number(teclas.has(k))
 const diagnostico=()=>({x:p.x,z:p.z,y:altura(p.x,p.z),auto:!!p.seat,modelo:cars[0]?.real,
  celdas:[...mapa.activos.keys()],perfil:perfilActivo(),cuadros,perdidas:perdidas.total,
  triangulos:renderer.info.render.triangles,dpr:renderer.getPixelRatio(),
  bna:blocked(-1721.52,1221.2,.3,null,false),mar:blocked(-1650,1000,.3,null,false),
  paseo:blocked(-1650,1136,.3,null,false)})
+renderer.info.autoReset=false
 let visible=false
 function cuadro(now){
  const ms=anterior?now-anterior:16,dt=Math.min(.09,ms/1000)
@@ -78,8 +81,8 @@ function cuadro(now){
  figura.actualizar(dt,{x:p.x,y:y+(calleCercana(p.x,p.z)[0]<0?.16:.285),z:p.z,a:p.a,velocidad:p.velocidad,visible:!p.seat})
  const r=p.seat?7:4
  if(aerea){
-  camera.position.set(ciudad.x,350,1370)
-  camera.lookAt(ciudad.x,0,1160)
+  camera.position.set(ciudad.x,208,1228)
+  camera.lookAt(ciudad.x,0,1140)
  }else{
   camera.position.set(p.x-u*r,y+(p.seat?3.7:2.7),p.z-v*r)
   camera.lookAt(p.x+u*5,y+1.25,p.z+v*5)
@@ -91,6 +94,7 @@ function cuadro(now){
   ultimo=now
  }
  if(visible){adjust(ms);plan.cuadro(ms)}
+ renderer.info.reset()
  draw()
  cuadros++
  if(!visible){el('track').hidden=true;window.ensayo=diagnostico;visible=true}

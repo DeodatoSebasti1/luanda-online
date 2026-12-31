@@ -216,7 +216,7 @@ function suelo(...args){
 }
 const aguaPropia=malla=>malla==='simonBolivar'||malla==='lagartos'||malla==='canal'||malla==='humedal'
 function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,obra94,region){
- if(cauces.has(i+'_'+j))zonas=zonas.flatMap(q=>q[0]>=6&&q[0]<=8?senderoARas(q[1]).map(r=>[q[0],r,...q.slice(2)]):[q])
+ if(!region&&cauces.has(i+'_'+j))zonas=zonas.flatMap(q=>q[0]>=6&&q[0]<=8?senderoARas(q[1]).map(r=>[q[0],r,...q.slice(2)]):[q])
  // Pisos de predios sin adoquinar: [material, color, metros por repetición, desnivel]. Los usan las
  // zonas de plaza con apellido ([5,puntos,'recebo']) y, para la tierra, la máscara de sueloPintado.js.
  const pisosPredio={
@@ -236,7 +236,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
  // El tablero de la T1 ya incluye las dos rampas hasta la cota del suelo.
  // Mantener sus ejes en la red de tráfico, fuera del pavimento de Llegadas.
  const vias=red.filter(via=>abs(via[6]||0)<2&&!(via[6]===1&&via[2]==='Salidas'))
- const X=i*256-128,Z=j*256-243,alta=i>=3||j>46&&altura(X+128,Z+128)>55,quebrada=quebradas.has(i+'_'+j),fina=alta||quebrada||cauces.has(i+'_'+j) // en los taludes de un cauce hondo, como en ladera
+ const X=i*256-128,Z=j*256-243,alta=region?true:i>=3||j>46&&altura(X+128,Z+128)>55,quebrada=quebradas.has(i+'_'+j),fina=alta||quebrada||cauces.has(i+'_'+j) // en los taludes de un cauce hondo, como en ladera
  // Calles y pisos del centro histórico (candelariaCalles.js).
  const centro=typeof conjuntoDe==='function'?conjuntoDe(i+'_'+j)?.find(g=>g.mod.pisoCentro)?.mod.pisoCentro(i,j,T,mats,vias):null,propios={}
  if(centro?.preparar)yield* centro.preparar(nivel,b)
@@ -303,7 +303,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    fila.B=B;fila.C=C
  }
  // Los planos se subdividen en la ladera para seguir la elevación y mantener el asfalto por encima.
- const paso=alta?(nivel===2?2:nivel?4:8):nivel===2?4:nivel?8:16, verde=i>=6&&(!predios.length||vias.length<4)||(j>46||i< -11)&&!predios.length&&vias.length<4||sectorRural(i,j)
+ const paso=alta?(nivel===2?2:nivel?4:8):nivel===2?4:nivel?8:16, verde=!region&&(i>=6&&(!predios.length||vias.length<4)||(j>46||i< -11)&&!predios.length&&vias.length<4||sectorRural(i,j))
  // Cada retícula reutiliza sus esquinas. Al cambiar de material, color
  // o eje vial se crea una nueva para conservar las normales y las UV.
  function reticula(m,c,y,rep,columnas,filas,v0=0){
@@ -342,12 +342,12 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
   return Number.isNaN(h)?(fila[i]=altura(x,z)):h
  }
  // Manchas aprobadas (source/vacios/pintar.mjs): bloques de 16 m que van en pasto (1) o tierra (2).
- const pintado=coberturaSuelo(i,j)
+ const pintado=region?null:coberturaSuelo(i,j)
  // Bajo los predios con lindero propio, la losa base repite el piso de encima: en las laderas asoma
  // entre las caras grandes de la zona y se veía como parches de concreto. Sólo bloques enteros.
  const patio=typeof conjuntoDe==='function'?conjuntoDe(i+'_'+j)?.find(g=>g.mod.patioAsfalto)?.mod.patioAsfalto(i+'_'+j):null
  const lotes=[...zonas.filter(q=>q[2]==='prado'||pisosPredio[q[2]]),...(patio??[])],bajo=lotes.length?Array(256):null
- const faja=fajaDePasto(i,j,red)
+ const faja=region?null:fajaDePasto(i,j,red)
  let pruebasDeSuelo=0
  for(const [,r,piso] of lotes){
   // No probar toda la celda por cada predio pequeño. Un bloque que
@@ -820,7 +820,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
     const h=virrey?.182:.154+t*.001
     // La Caracas en obra se guarda como senderos, sin eje de coches.
     // Usar sus dos bordes reales, incluso donde la vía se curva en Héroes.
-    const senda=t===6&&sendaCaracas(ejeMetro,x+u*l*.5,z+v*l*.5,u,v)
+    const senda=!region&&t===6&&sendaCaracas(ejeMetro,x+u*l*.5,z+v*l*.5,u,v)
     const emitir=senda?null:virrey?reticula('ladrilloVirrey',0xd4dedf,h,4.8,n+1,filas+1):reticula(t>=9?'solid':'paving',[0xc9d9e9,null,0xc5d2e3,0x536f73,0x4c6d77][t-6],h,3.2,n+1,filas+1)
     const pausa=max(1,floor(96/filas))
     for(let j=0;j<n;j++){
@@ -1251,7 +1251,7 @@ function* fasesSuelo(b,i,j,[red,predios,zonas,arboles,bordes,,,pasos=[]],nivel,o
    // El respaldo de la franja no va por dentro de un carril de TransMilenio: ahí la losa ya la recortó.
    if(red.zonaTM&&red.invasionTM&&[s,(s+e)/2,e].some(t=>{const [x,,z]=Q(t,2.57,0);return red.invasionTM(x,z,.4)}))return
    // El respaldo que cae en el vano no se ve, pero sigue dando sombra: una franja oscura en el muro de la zanja.
-   if(excavado((respaldo[1][0]+respaldo[2][0])*.5,(respaldo[1][2]+respaldo[2][2])*.5));
+   if(!region&&excavado((respaldo[1][0]+respaldo[2][0])*.5,(respaldo[1][2]+respaldo[2][2])*.5));
    else if(respaldo94)tramoRecortado('solid',caraFondo,respaldo94,1)
    else b.face('solid',respaldo,caraFondo)
    const franja=(m,c,d,D,y,rep)=>plano(m,c,[Q(s,D,y),Q(e,D,y),Q(e,d,y),Q(s,d,y)],rep)
@@ -1555,10 +1555,12 @@ function* construir(t,d,n,locales,g,prepararProgramas,cortar,calle,catalogo,regi
  if(n===2)yield* jardines(b,suelo,t.i,t.j)
  yield
  if(grupos)yield* dibujarConjuntos(b,t,n,d,altura,T,mats)
- const ramas=arborizacion(b,suelo,n,true,t.id)
+ }
+ const ramas=arborizacion(b,suelo,n,true,region?null:t.id)
  if(ramas)yield* ramas
  yield
  cruces(b,d,n)
+ if(!region){
  if(n&&t.i>=2&&t.i<=5&&t.j>=0&&t.j<=1)yield* eje93(b,d,n,t.i,t.j,mats.estanque?'estanque':'steel')
  if(n===2&&locales&&d[6]?.length){
   const negocios=locales(b,d,n,true)
@@ -2038,7 +2040,7 @@ export function sectores(prepararProgramas,cortar,medir,calles,region){
     liberar(tarea.g)
     tarea=null
    }
-   for(let [id,q] of activos)if(cuadro(x,z,q.i,q.j)>(sube||typeof alcanceCelda!=='function'?max(R.cargar,sube?radioVuelo:0):min(R.cargar,alcanceCelda(id)))+35||sube&&cuadro(x,z,q.i,q.j)>535&&!objetivos.some(t=>t.id===id)){
+   for(let [id,q] of activos)if(cuadro(x,z,q.i,q.j)>(region||sube||typeof alcanceCelda!=='function'?max(R.cargar,sube?radioVuelo:0):min(R.cargar,alcanceCelda(id)))+35||sube&&cuadro(x,z,q.i,q.j)>535&&!objetivos.some(t=>t.id===id)){
      retirar(id);liberar(q.g);activos.delete(id);entorno=entornoVial=null;revision++
    }
    for(const id of recibidos.keys())if(!objetivos.some(t=>t.id===id))recibidos.delete(id)
