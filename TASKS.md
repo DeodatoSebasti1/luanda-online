@@ -8,10 +8,12 @@
 | 04 | P1 | Codex | Identificar dependências do mapa e requisitos do servidor | 03 | Concluída |
 | 05 | P1 | Antigravity | Auditoria técnica, desempenho inicial, inventários e preparação para Fase 0.3 (`docs/FASE_0_2_AUDITORIA.md`) | 03 | Concluída |
 | 06 | P2 | Codex e Antigravity | Consolidar resultados e recomendar próximos passos | 04 e 05 | Concluída |
-| 07 | P0 | Codex | Viabilidade da Marginal | 05 e autorização | Concluída com limitações |
-| 08 | P0 | Responsável do projecto | Decidir sobre isolamento das camadas e validação altimétrica | 07 | Aguardar autorização |
+| 07G | P0 | Codex | Viabilidade da Marginal | 05 | Concluída com limitações |
+| 07 | P0 | Antigravity | Fase 0.4 — Otimização do motor gráfico, 4 perfis, DPR e relatório (`docs/FASE_0_4_DESEMPENHO.md`) | 06 | Concluída |
+| 08 | P0 | Codex | Fase 0.5 — Reconstrução geográfica de Luanda | 07 e 07G | Em curso |
+| 09 | P1 | Codex e Antigravity | Fase 0.6 — Integração conjunta (motor otimizado + geografia de Luanda) | 07 e 08 | Bloqueada |
+| 10 | P2 | Equipa | Fase 0.7 — Inventário e selecção de recursos angolanos | 09 | Bloqueada |
 
 ## Reserva de ficheiros
 
-Sem edições activas em `feature/antigravity-setup` após a entrega da tarefa 05 (`docs/FASE_0_2_AUDITORIA.md`, `TASKS.md`, `HANDOFF.md`). Próxima alteração coordenada na tarefa 06 ou após autorização da fase 0.3.
-Reserva 07 encerrada. Sem edições activas do Codex. Consultar docs/FASE_0_3_GEOGRAFIA.md antes de propor expansão.
+Codex, tarefa 08 autorizada. Reserva de dist, source/luanda, documentação da fase 0.5 e documentos de coordenação.

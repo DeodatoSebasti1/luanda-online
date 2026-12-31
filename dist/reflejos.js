@@ -22,9 +22,11 @@ export const cadenciaCubo={alterno:new URLSearchParams(globalThis.location?.sear
 export function relojCubo(pausado=false){
  let anterior=-Infinity,x,y,z,hora,reusado=false
  return (p,h,t)=>{
-  const capturar=pausado?t<anterior||t-anterior>=250||h!==hora||(p.x-x)**2+(p.y-y)**2+(p.z-z)**2>9:
+  const espera=pausado?250:R.cuboMs??25
+  const dist2=pausado?9:(R.cuboDist??(cadenciaCubo.alterno?1.6:.64))**2
+  const capturar=pausado||espera>25?t<anterior||t-anterior>=espera||h!==hora||(p.x-x)**2+(p.y-y)**2+(p.z-z)**2>dist2:
    reusado||t<anterior||t-anterior>=25||h!==hora||
-   (p.x-x)**2+(p.y-y)**2+(p.z-z)**2>(cadenciaCubo.alterno?1.6**2:.64**2)
+   (p.x-x)**2+(p.y-y)**2+(p.z-z)**2>dist2
   reusado=!capturar
   if(capturar){anterior=t;x=p.x;y=p.y;z=p.z;hora=h}
   return capturar
@@ -50,9 +52,10 @@ export function pesoEnMarcha(p,rapidez){
  return p+(Math.max(0,(p-.2)*7/3)-p)*t*t*(3-2*t)
 }
 export function reflejos(T,scene,renderer,camera,mats,software,mobile){
- const ligero=software||mobile,tam=software?80:mobile?128:192
+ const ligero=software||mobile,tam=software?80:R.cuboTam??(mobile?128:192)
  const sonda=mats.sonda,copia=new T.Scene(),ajustes=new URLSearchParams(location.search)
- const cupos=Math.min(ESPEJOS,Math.max(1,Number(ajustes.get('espejos'))||(ligero?3:ESPEJOS)))
+ const cupoBase=R.espejos!==undefined?Math.max(1,R.espejos):ESPEJOS
+ const cupos=Math.min(ESPEJOS,Math.max(1,Number(ajustes.get('espejos'))||(ligero?3:cupoBase)))
  const espejos=sonda.espejos,paredes=planos(T,camera,renderer.domElement,cupos)
  espejos.paredes=()=>paredes.todos();espejos.camara=camera
  const hemi=new T.HemisphereLight(),sol=new T.DirectionalLight()
@@ -78,7 +81,7 @@ export function reflejos(T,scene,renderer,camera,mats,software,mobile){
  // precisión: a 8 bits su escalón medía tanto como la tolerancia que decide
  // entre la captura y el impacto. En celular y software sigue en 8 bits.
  if(ligero&&sereno.value[2]){sereno.value[0]=80;sereno.value[1]=130}
- const amplio=!ligero&&renderer.extensions.has('EXT_color_buffer_float')
+ const amplio=!ligero&&R.espejoHDR!==0&&renderer.extensions.has('EXT_color_buffer_float')
  const tipoColor=amplio?T.HalfFloatType:T.UnsignedByteType
  luzReflejo.topeRef.value=amplio?64:1
  const cubo=new T.WebGLCubeRenderTarget(tam,{
@@ -93,7 +96,7 @@ export function reflejos(T,scene,renderer,camera,mats,software,mobile){
  // Pedir 2 sólo si es nativo: WebGL puede redondear a 4 sin avisar.
  const gl=amplio?renderer.getContext():null
  const doble=gl?.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)?.includes(2)
- const muestras=software?0:amplio?(doble?2:0):Math.min(renderer.capabilities.maxSamples,ligero?2:4)
+ const muestras=software||R.espejoHDR===0?0:amplio?(doble?2:0):Math.min(renderer.capabilities.maxSamples,ligero?2:4)
  // Cada espejo se pinta en la mesa más chica donde quepa y pasa a su capa. Limpiar y
  // resolver cuesta por el tamaño de la mesa, no por la ventana usada: con una sola de
  // 848 px, una fachada lejana de 200 px costaba lo mismo que la de al lado.
@@ -186,30 +189,41 @@ export function reflejos(T,scene,renderer,camera,mats,software,mobile){
    hemi.color.copy(cielo.color);hemi.groundColor.copy(cielo.groundColor);hemi.intensity=cielo.intensity
    sol.position.subVectors(original.position,original.target.position)
    sol.color.copy(original.color);sol.intensity=original.intensity
-   barrio(hour)
-   detalle?.('Entorno')
-   seguir(hour)
-   copia.updateMatrixWorld()
    const suelo=altura(camera.position.x,camera.position.z)
    sonda.suelo.value=suelo
-   seis.position.copy(camera.position)
-   detalle?.('Actores')
    const ahora=performance.now(),rapidez=ritmo(camera.position,ahora)
-   if(refrescar(camera.position,hour,ahora)){
-    seis.update(renderer,copia)
-    sonda.ojo?.value.copy(camera.position)
-    cubosPintados++
+   const quiereEspejos=(R.espejos??ESPEJOS)>0
+   const quiereCubo=refrescar(camera.position,hour,ahora)
+   if(quiereCubo||quiereEspejos){
+    barrio(hour)
+    detalle?.('Entorno')
+    seguir(hour)
+    copia.updateMatrixWorld()
+    seis.position.copy(camera.position)
+    detalle?.('Actores')
+    if(quiereCubo){
+     seis.update(renderer,copia)
+     sonda.ojo?.value.copy(camera.position)
+     cubosPintados++
+    }
+    detalle?.('Cubo')
+   }else{
+    detalle?.('Entorno');detalle?.('Actores');detalle?.('Cubo')
    }
-   detalle?.('Cubo')
    if(sonda.ojo)sonda.ojo.value.w=T.MathUtils.smoothstep(rapidez,3,12)
    sonda.value=cubo.texture
-   paredes.elegir(ahora,rapidez)
-   const {width,height}=renderer.domElement
-   const maximo=Math.max(1,Math.round(Math.min(ligero?448:848,.68*Math.max(width,height))*R.nitidez*.01))
-   try{
-    turno++
-    for(const pared of paredes.todos())captar(pared,maximo,rapidez,hour)
-   }finally{barrio.excluirVidrio(null)}
+   if(quiereEspejos){
+    paredes.elegir(ahora,rapidez)
+    const {width,height}=renderer.domElement
+    const topeLado=R.espejoMax??(ligero?448:848)
+    const maximo=Math.max(1,Math.round(Math.min(topeLado,.68*Math.max(width,height))*R.nitidez*.01))
+    try{
+     turno++
+     for(const pared of paredes.todos())if(pared.capa<cupos)captar(pared,maximo,rapidez,hour)
+    }finally{barrio.excluirVidrio(null)}
+   }else{
+    espejos.peso.value.fill(0)
+   }
    detalle?.('Fachadas')
    trazador?.actualizar(hour)
    detalle?.('Rayos')

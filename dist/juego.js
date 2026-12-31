@@ -1,4 +1,4 @@
-import {R,ritmo,FIJAS,calidadGuardada} from './nivelGrafico.js'
+import {R,ritmo,FIJAS,calidadGuardada,PERFILES,perfilInicial,aplicarPerfil,perfilActivo,dprForzado} from './nivelGrafico.js'
 import {uso,claseVehiculo} from './uso.js'
 import {sereno} from './luzDelDia.js'
 import {precisa} from './profundidad.js'
@@ -44,7 +44,7 @@ import {mapa} from './mapa.js'
 import {ejesMini,nombresMini} from './cartografia.js'
 import {nombreTroncal,pintarTroncal} from './viasTroncal.js'
 import {iniciar,montarThree} from './chico.js'
-import {T,mats,Batch,scene,camera,renderer,setup,iniciarEncuadre,iniciarReflejos,adelantarRecortes,anticiparActores,texturasListas,draw,adjust,fijarResolucion,ahorrarPixeles,$,V,PI,mobile,clamp} from './render.js'
+import {T,mats,Batch,scene,camera,renderer,setup,iniciarEncuadre,iniciarReflejos,adelantarRecortes,anticiparActores,texturasListas,draw,adjust,fijarResolucion,ahorrarPixeles,resize,$,V,PI,mobile,clamp} from './render.js'
 import {build} from './barrio.js'
 import {arborizacion} from './arborizacion.js'
 import {circuitosCerrados,createCars,programasAutos,mallasAutos,ubicarAuto,cars,traffic,moveTraffic,mostrarAutos,autosPorVer,enlazarManiobra,circuitoLigero} from './cars.js'
@@ -855,9 +855,35 @@ else configurarResolucion(maxima||probar&&!larga)
 aplicarAhorro(false)
 if(diagnostico)diagnostico.configuracion=()=>({
  ancho:renderer.domElement.width,alto:renderer.domElement.height,dpr:renderer.getPixelRatio(),
+ perfil:perfilActivo(),espejos:R.espejos,rayos:R.rayos??2,cargar:R.cargar,medio:R.medio,fino:R.fino,
  temporal:suavizado.activo,fija,hora:Number($('#hora').value),tercera:jugador.estado.visible,
  geometria:renderer.info.memory.geometries,texturas:renderer.info.memory.textures,programas:renderer.info.programs?.length
 })
+// Perfiles gráficos configurables (Económico, Equilibrado, Alto, Ultra y Automático).
+{
+ const radiosPerfil=document.querySelectorAll('.opciones [name=perfil]')
+ const aplicarPerfilUI=v=>{
+  const efectivo=aplicarPerfil(v)
+  const p=PERFILES[efectivo]
+  suavizado.parte(p.vista)
+  if(sereno.value[2]){sereno.value[0]=p.exacto;sereno.value[1]=p.exacto*1.8}
+  reconstruida=efectivo!=='ultra'&&efectivo!=='alto'
+  configurarResolucion(!p.dinamica||dprForzado!==null)
+  resize()
+  ciudad.recalcular?.()
+ }
+ const inicialPerfil=perfilInicial()
+ if(radiosPerfil.length){
+  selector('perfil',inicialPerfil,{
+   auto:tr('Detecta la GPU y ajusta distancias, reflejos y resolución.'),
+   economico:tr('Máxima fluidez para móviles básicos y gráficos integrados.'),
+   equilibrado:tr('Equilibrio entre calidad visual y fluidez para portátiles y móviles medios.'),
+   alto:tr('Mayor detalle y distancia de visión para equipos con buena GPU.'),
+   ultra:tr('Máxima calidad visual disponible, reflejos completos y DPR nativo.')
+  },aplicarPerfilUI)
+ }
+ if(!opciones.has('calidad')||opciones.has('perfil')||dprForzado!==null)aplicarPerfilUI(inicialPerfil)
+}
 let recorrido
 if(probar){
  const {prueba}=await import('./prueba.js')

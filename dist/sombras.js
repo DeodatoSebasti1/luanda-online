@@ -148,8 +148,8 @@ export function sombras(T,renderer,camera,sun,ligero,hardware=false){
  }
  const sol=/directLight\.color \*= .*getShadow\( directionalShadowMap[^;]*;/
  const base=T.ShaderChunk.lights_fragment_begin
- // En celular y software se conserva el valor fijo, sin otro muestreador.
- const lejos=!ligero&&renderer.capabilities.isWebGL2&&opciones.get('lejana')!=='0'&&instalarEnTodos(T,adelantoSol)
+ // En celular, software y perfil económico se conserva el valor fijo, sin otro muestreador.
+ const lejos=!ligero&&R.sombrasLejanas!==0&&renderer.capabilities.isWebGL2&&opciones.get('lejana')!=='0'&&instalarEnTodos(T,adelantoSol)
  const conLejos=lejos?conLejana:codigo=>codigo
  const calle=mapaSol?ciudad.replace('getShadow(directionalShadowMap[ i ],','solFiltrado(')
    .replace('directionalLightShadow.shadowRadius,',''):ciudad
