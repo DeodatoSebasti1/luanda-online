@@ -11,9 +11,9 @@
 | 07G | P0 | Codex | Viabilidade da Marginal | 05 | Concluída com limitações |
 | 07 | P0 | Antigravity | Fase 0.4 — Otimização do motor gráfico, 4 perfis, DPR e relatório (`docs/FASE_0_4_DESEMPENHO.md`) | 06 | Concluída |
 | 08 | P0 | Codex | Fase 0.5 — Reconstrução geográfica de Luanda | 07 e 07G | Concluída com limitações |
-| 09 | P1 | Codex e Antigravity | Fase 0.6 — Validar estabilidade, desempenho e navegadores em Luanda | 07 e 08 | Bloqueada |
-| 10 | P2 | Equipa | Fase 0.7 — Inventário e selecção de recursos angolanos | 09 | Bloqueada |
+| 09 | P1 | Antigravity | Fase 0.6 — Integração, Safari WebGL, estabilidade prolongada, colisões, carga e mobile (`docs/FASE_0_6_VALIDACAO.md`) | 07 e 08 | Concluída com limitações |
+| 10 | P2 | Equipa | Fase 0.7 — Inventário e selecção de recursos angolanos | 09 | Aguardando autorização |
 
 ## Reserva de ficheiros
 
-Reserva 08 encerrada. Aguardar autorização para a fase 0.6. Atribuir a validação de desempenho ao Antigravity.
+- Nenhuma reserva activa. Todas as alterações da Tarefa 09 (Fase 0.6) foram concluídas em `feature/antigravity-setup`.

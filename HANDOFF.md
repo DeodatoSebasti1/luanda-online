@@ -83,3 +83,32 @@ Integração 47f72559. O novo arranque usa source/luanda/servidor.py na porta 80
 Ler [relatório](docs/FASE_0_5_ARQUITETURA_HIBRIDA.md) e TASKS antes de editar. A branch feature/codex-setup contém a fase 0.4 e a Marginal. A branch do Antigravity não foi alterada. O servidor local usa `/usr/bin/python3 source/luanda/servidor.py` no worktree do Codex. Confirmar a aplicação na porta 8000 antes de iniciar outro servidor. Os dados já estão versionados. O fornecedor regional dispensa os mapas de Bogotá.
 
 Os testes do Chrome passaram nos cinco modos após corrigir o shader do Económico. Os ensaios são individuais e curtos. Não extrapolar para salas, trânsito ou dispositivos móveis. A verificação global de derivados de Bogotá continua pendente. Prioridades propostas para o Antigravity após autorização — Safari e perda de contexto, estabilidade prolongada, perfis em Retina, transições entre células e inclinações. Não iniciar a fase 0.6 nem expandir o mapa sem autorização.
+
+# Passagem de trabalho — Fase 0.6 (Integração, estabilidade e validação técnica)
+
+## Entrega da Fase 0.6 (Antigravity — Tarefa 09)
+
+- **Branch:** `feature/antigravity-setup` (integrou `origin/feature/codex-setup` `dfeef1ad` por fast-forward; zero alterações em `main` nem nos binários geográficos de `source/luanda/celdas/`).
+- **Relatório completo:** [docs/FASE_0_6_VALIDACAO.md](docs/FASE_0_6_VALIDACAO.md) e captura tátil [docs/fase_0_6/mobile_paisagem.jpg](docs/fase_0_6/mobile_paisagem.jpg).
+- **Ficheiros modificados / adicionados:**
+  - Compatibilidade Safari WebGL2 (ANGLE/Metal) e modo seguro: `dist/soloProfundidad.js`, `dist/sombras.js`, `dist/posproceso.js`, `dist/profundidad.js`, `dist/film.js`, `dist/reflejos.js`, mais hashes actualizados em `dist/index.html` e `dist/en.html`.
+  - Arranque Luanda, DPR, recuperação WebGL in-place, câmara `C`, UI tátil e LAN: `source/luanda/inicio.js`, `source/luanda/luanda.html`, `source/luanda/servidor.py` (opção `--lan`), `source/luanda/carga.js` (cenário de carga exclusivamente opt-in via `?carga=`, inactivo no jogo normal).
+  - Regressão de testes: `source/prueba_telefono.mjs` (`region = null` no stub isolado).
+  - Coordenação: `docs/FASE_0_6_VALIDACAO.md`, `TASKS.md`, `HANDOFF.md`.
+
+### Resultados principais validados
+- **Chrome Retina (`1024 × 640`, `deviceScaleFactor: 2`):** DPR corrigido em `Alto` (`1,5×`, `60,0 FPS`) e `Ultra` (`2,0×`, `37,9 FPS`); `Económico` `60,5 FPS`; `Equilibrado` `60,2 FPS`; `?safari=1` `60,1–60,5 FPS` com `-22 a -27 MiB` de heap; `0` erros.
+- **Recuperação WebGL (`WEBGL_lose_context` → `restoreContext()`):** pausa `draw()` sem erros e recupera in-place a `60,4 FPS` (`0` cortes ≥100 ms).
+- **Estabilidade prolongada (60 s em `Equilibrado` Retina):** `0` erros, `0` perdas de contexto, `0` cortes ≥100 ms, geometrias estáveis (`90 → 138 → 77 → 96`) ao descarregar/recarregar células (`16 → 12 → 16`); condução estável em `36–38 FPS`.
+- **Colisões e terreno:** baía bloqueada em `5/5` pontos (pedestre e carro), BNA bloqueado, limites exteriores `3/3`, degrau máximo entre células `0,076 m`, inclinação máxima `14,9%`, `27/27` árvores com colisão; `0/49` postes de sinalização com colisão (registado como pendência).
+- **Carga simulada local (`?carga=`, inactivo por omissão):** `v50` (`38,9 FPS`, `0` cortes após carga), `p50` (`36,5 FPS`, `0` cortes, `+90` texturas), `mix` 40 entidades (`35,3 FPS`). Pico de `1 916 ms` em `v25` evidencia necessidade de instanciação faseada antes do trânsito real.
+- **Testes automatizados:** `verificar.py` OK, `prueba_region.mjs` OK, `versionar_modulos.py --revisar` OK, **`17/17` testes em `source/probar.mjs` aprovados em `13 s`**.
+
+### Servidor LAN para validação manual (Safari macOS e iPhone 14 Pro)
+- Servidor do worktree `antigravity` preparado na porta `8060` (para não colidir com a porta `8000` do Codex):
+  `/usr/bin/python3 source/luanda/servidor.py 8060 --lan` → `http://192.168.1.191:8060/` (LAN) e `http://127.0.0.1:8060/` (local).
+- Limitação documentada: `safaridriver` (remote automation desactivada) e WebKit Playwright (`SIGSEGV` no macOS 26.0) impediram teste automatizado no Safari nativo; aguarda verificação manual rápida pelo proprietário no Safari do Mac e no iPhone 14 Pro.
+
+### Próximos passos (após autorização para a Fase 0.7)
+- Sincronizar `feature/codex-setup` com `origin/feature/antigravity-setup` antes de iniciar a Fase 0.7 (inventário e selecção de recursos angolanos / decisão sobre colisão dos postes e instanciação faseada).
+- Manter caches pesados em `/Volumes/plugins/LuandaOnline/temp/` (SSD interno `/` com ~7,4 GiB livres).
